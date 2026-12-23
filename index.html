@@ -1468,7 +1468,7 @@ const Sign = (() => {
     const u = url();
     $('#signWarn').innerHTML = /^https:/.test(u)
       ? `QR Code 連結：<b>${esc(u)}</b>　請先用手機掃描確認可以開啟，再列印。`
-      : `⚠ 目前是在本機開啟，QR Code 連到的是本機檔案，手機掃了打不開。請放上 GitHub Pages 後，從正式網址開啟「<b>#sign</b>」頁再列印。`;
+      : `⚠ 目前是在本機開啟，QR Code 連到的是本機檔案，手機掃了打不開。請放上 GitHub Pages 後，從正式網址的「<b>staff.html#sign</b>」開啟再列印。`;
     if (made) return;
     const qr = qrSVG(u);
     $('#signA4').innerHTML = sheet('', qr);
