@@ -40,10 +40,9 @@ button,input,select{font-family:inherit;font-size:inherit}
 .deco svg{position:absolute}
 .deco .rb-tr{top:-40px;right:-90px;width:clamp(240px,40vw,600px)}
 .deco .spk{position:absolute;height:auto;user-select:none}
-.deco .leaf-img{left:-1.5%;top:clamp(60px,9vh,110px);width:clamp(120px,17vw,280px)}
-body.v-lottery .deco .leaf-img{top:auto;bottom:4%;width:clamp(120px,14vw,240px)}
-body.v-lottery .deco .spk-tl{display:none}
-.deco .spk-tl{left:6%;top:clamp(40px,6vh,80px);width:clamp(140px,16vw,260px);opacity:.75}
+/* 金葉：一般頁跟著標題（.hero-leaf），抽獎頁放左下角 */
+.deco .leaf-img{display:none}
+body.v-lottery .deco .leaf-img{display:block;left:-1.5%;bottom:4%;width:clamp(120px,14vw,240px)}
 .deco .spk-br{right:-4%;bottom:-3%;width:clamp(220px,30vw,500px);transform:rotate(180deg);opacity:.9}
 .sparkle{position:absolute;border-radius:50%;background:radial-gradient(circle,#fff 0,#F6E3A7 35%,transparent 70%);animation:tw 4s ease-in-out infinite}
 @keyframes tw{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:.95;transform:scale(1.15)}}
@@ -71,10 +70,14 @@ body.v-lottery .topbar,body.v-sign .topbar{display:none}
 .gold-text{background:linear-gradient(180deg,#F6E2A4 0%,#DDB45A 32%,#A97A26 60%,#7A5418 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 2px rgba(110,75,20,.28))}
 .swash{display:block;width:min(520px,80%);height:auto;margin:-2px auto 0}
 .banner{position:relative;container-type:inline-size;width:min(640px,100%);aspect-ratio:3/1;margin:-1% auto -2.5%;background:url(images/ribbon.webp) center/100% 100% no-repeat}
-.banner span{position:absolute;left:13%;right:13%;top:53.5%;transform:translateY(-50%) rotate(3.2deg);text-align:center;white-space:nowrap;color:#fff;font-family:var(--serif);font-weight:900;font-style:italic;letter-spacing:.1em;font-size:20px;font-size:6.2cqw;text-shadow:0 2px 4px rgba(0,40,20,.45)}
-.banner span b{color:var(--gold-l);margin:0 .3em}
+.banner svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.banner-text{font-family:var(--serif);font-weight:900;font-style:italic;font-size:62px;letter-spacing:6px;fill:#fff;stroke:rgba(0,45,25,.35);stroke-width:4px;paint-order:stroke;stroke-linejoin:round}
+.banner-text .dot{fill:var(--gold-l)}
 .banner.sm{width:min(460px,92vw);margin:-4px auto -10px}
 .title-wrap{position:relative;display:inline-block}
+.hero-leaf{position:absolute;right:calc(100% - 14px);top:-14%;width:clamp(96px,32%,170px);height:auto;pointer-events:none;z-index:-1;transform:rotate(-6deg)}
+#view-lucky .hero-leaf{top:-8%;width:clamp(90px,28%,160px)}
+@media (max-width:640px){ .hero-leaf{right:calc(100% - 34px);width:92px;opacity:.6} }
 .title-spk{position:absolute;right:-22%;top:-30%;width:58%;max-width:260px;pointer-events:none;z-index:-1}
 .ribbon{position:relative;display:block;padding:clamp(10px,2.6vw,16px) clamp(30px,8vw,66px);background:linear-gradient(180deg,#22704C 0%,#145036 60%,#0E4029 100%);color:#fff;font-family:var(--serif);font-weight:900;font-style:italic;font-size:clamp(19px,5.6vw,36px);letter-spacing:.1em;white-space:nowrap;clip-path:polygon(0 18%,100% 0,95% 52%,100% 100%,0 86%,5% 50%);transform:rotate(-1.2deg)}
 .ribbon b{color:var(--gold-l);margin:0 .35em}
@@ -145,6 +148,18 @@ body.v-lottery .topbar,body.v-sign .topbar{display:none}
 
 /* ---------- 頁尾：聯絡人＋院區剪影 ---------- */
 footer{position:relative;z-index:1;text-align:center;color:var(--muted);font-size:13px;padding:14px 0 0}
+.event-line{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 0;margin:0 16px 12px;font-family:var(--serif);font-weight:700;color:var(--brown);font-size:clamp(14px,3.6vw,16px);letter-spacing:.08em}
+.event-line span{white-space:nowrap}
+.event-line span + span::before{content:"";display:inline-block;width:5px;height:5px;margin:0 14px;border-radius:50%;background:var(--gold);vertical-align:middle}
+.event-line::before,.event-line::after{content:"";width:clamp(18px,6vw,60px);height:1.5px;background:linear-gradient(90deg,transparent,var(--gold));margin:0 12px}
+.event-line::after{transform:scaleX(-1)}
+body.v-checkin .event-line{display:none}
+@media (max-width:560px){
+  .event-line{flex-direction:column;gap:2px}
+  .event-line span + span::before{display:none}
+  .event-line::before,.event-line::after{display:none}
+}
+@media (max-width:1099px){ .hero .tagline{margin-bottom:clamp(24px,5vw,40px)} }
 footer .contact{display:inline-flex;align-items:center;gap:10px;color:var(--ink);font-weight:700;font-size:clamp(14px,3.6vw,16px);letter-spacing:.08em;margin:0 16px 8px;text-align:left}
 footer .ph{width:34px;height:34px;flex:0 0 auto;border-radius:50%;background:var(--green);display:grid;place-items:center;box-shadow:0 4px 10px rgba(16,68,48,.25)}
 footer .ph svg{width:18px;height:18px}
@@ -350,7 +365,6 @@ body.v-lottery .gate .card{margin-top:40px}
 }
 @media (max-width:720px){
   .deco .spk{opacity:.7}
-  .deco .leaf-img{opacity:.5;width:110px;left:-22px}
   .tagline{letter-spacing:.16em;text-indent:.16em}
   .ribbon .tw{display:none}
   .lt-top{grid-template-columns:1fr;grid-template-areas:"brand" "head" "tools"}
@@ -456,10 +470,12 @@ const CONFIG = {
     <linearGradient id="gGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FBEFC6"/><stop offset=".45" stop-color="#D6A947"/><stop offset="1" stop-color="#F3DB9A" stop-opacity=".15"/></linearGradient>
     <linearGradient id="gGreen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2E8A5C"/><stop offset=".6" stop-color="#17553A"/><stop offset="1" stop-color="#0B3824"/></linearGradient>
     <linearGradient id="gLeaf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FAEBBB"/><stop offset=".5" stop-color="#CF9F3E"/><stop offset="1" stop-color="#8A6520"/></linearGradient>
+    <linearGradient id="gGround" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#C69A3D" stop-opacity="0"/><stop offset=".5" stop-color="#C69A3D"/><stop offset="1" stop-color="#C69A3D" stop-opacity="0"/></linearGradient>
     <linearGradient id="gBld" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#DCE3E3"/></linearGradient>
     <pattern id="pWin" width="10" height="9" patternUnits="userSpaceOnUse"><rect x="2" y="2" width="6" height="4" fill="#9FB0B6"/></pattern>
     <pattern id="pWin2" width="14" height="10" patternUnits="userSpaceOnUse"><rect x="2" y="2" width="10" height="5" fill="#7FA0AE"/></pattern>
   </defs>
+  <path id="bannerWave" d="M240 220 C 330 208, 420 220, 540 230 C 660 241, 760 251, 860 248 C 920 246, 970 235, 1010 221"/>
   <symbol id="emblem" viewBox="0 0 44 44"><circle cx="22" cy="22" r="21" fill="#17553A"/><circle cx="22" cy="22" r="17.5" fill="none" stroke="#EBD391" stroke-width="1"/><text x="22" y="29" text-anchor="middle" font-family="Noto Serif TC,serif" font-weight="900" font-size="19" fill="#EBD391">奇</text></symbol>
   <symbol id="knot" viewBox="0 0 46 20"><g fill="none" stroke="#A97A26" stroke-width="1.6"><path d="M23 10 C 17 2 9 2 9 10 C 9 18 17 18 23 10 C 29 2 37 2 37 10 C 37 18 29 18 23 10Z"/><circle cx="23" cy="10" r="2.2" fill="#A97A26"/><path d="M2 10h5M39 10h5"/></g></symbol>
   <symbol id="swash" viewBox="0 0 560 60"><path d="M20 44 C 140 26 330 20 470 22 C 520 23 548 16 540 6 C 534 -1 516 6 520 16" fill="none" stroke="url(#gLeaf)" stroke-width="3" stroke-linecap="round"/><path d="M60 50 C 190 34 360 30 500 30" fill="none" stroke="url(#gLeaf)" stroke-width="1.4" stroke-linecap="round" opacity=".7"/></symbol>
@@ -479,7 +495,6 @@ const CONFIG = {
     </g>
   </svg>
   <img class="spk leaf-img" src="images/leaf.webp" alt="">
-  <img class="spk spk-tl" src="images/sparkle.webp" alt="">
   <img class="spk spk-br" src="images/sparkle.webp" alt="">
   <i class="sparkle" style="width:16px;height:16px;top:8%;right:30%"></i>
   <i class="sparkle" style="width:10px;height:10px;top:24%;right:10%;animation-delay:1.1s"></i>
@@ -497,14 +512,13 @@ const CONFIG = {
   <!-- ============ 桌號查詢 ============ -->
   <section id="view-query">
     <header class="hero">
-      <div class="invite">誠摯邀請您參與</div>
-      <h1 class="title"><span class="g">教學年終</span><span class="gold-text">感謝餐會</span></h1>
+      <div class="invite">歡迎您的蒞臨</div>
+      <div class="title-wrap"><img class="hero-leaf" src="images/leaf.webp" alt="">
+        <h1 class="title"><span class="g">教學年終</span><span class="gold-text">感謝餐會</span></h1>
+      </div>
       <svg class="swash" viewBox="0 0 560 60" aria-hidden="true"><use href="#swash"/></svg>
-      <div class="banner" role="img" aria-label="同行有您・教學有光"><span aria-hidden="true">同行有您<b>・</b>教學有光</span></div>
+      <div class="banner" role="img" aria-label="同行有您・教學有光"><svg viewBox="0 0 1200 400" aria-hidden="true"><text class="banner-text"><textPath href="#bannerWave" startOffset="50%" text-anchor="middle">同行有您<tspan class="dot">・</tspan>教學有光</textPath></text></svg></div>
       <p class="tagline">感謝每一份投入，讓教學的力量持續綻放</p>
-      <div class="knot" aria-hidden="true"><svg viewBox="0 0 46 20"><use href="#knot"/></svg></div>
-      <div class="when"><div class="d" id="evDate"></div><div class="t" id="evTime"></div><div class="v" id="evVenue"></div></div>
-      <div class="knot" aria-hidden="true"><svg viewBox="0 0 46 20"><use href="#knot"/></svg></div>
     </header>
 
     <div class="finder">
@@ -528,7 +542,7 @@ const CONFIG = {
   <section id="view-lucky" class="hidden">
     <header class="hero">
       <div class="invite">幸運摸彩</div>
-      <div class="title-wrap"><img class="title-spk" src="images/sparkle.webp" alt=""><h1 class="star-title"><span class="g">您是今日的</span><span class="gold-text">幸運星嗎？</span></h1></div>
+      <div class="title-wrap"><img class="hero-leaf" src="images/leaf.webp" alt=""><img class="title-spk" src="images/sparkle.webp" alt=""><h1 class="star-title"><span class="g">您是今日的</span><span class="gold-text">幸運星嗎？</span></h1></div>
       <svg class="swash" viewBox="0 0 560 60" aria-hidden="true"><use href="#swash"/></svg>
       <p class="tagline sm">快登錄您的姓名資料，就有機會把今日大獎帶回家！</p>
     </header>
@@ -589,7 +603,7 @@ const CONFIG = {
       <a class="brand" href="#query" aria-label="奇美醫院"><svg viewBox="0 0 44 44" aria-hidden="true"><use href="#emblem"/></svg><span><b><small>奇美醫療財團法人</small>奇美醫院</b><i>Chi Mei Medical Center</i></span></a>
       <div class="lt-head">
         <div class="lt-title gold-text">幸運摸彩</div>
-        <div class="banner sm" role="img" aria-label="同行有您・教學有光"><span aria-hidden="true">同行有您<b>・</b>教學有光</span></div>
+        <div class="banner sm" role="img" aria-label="同行有您・教學有光"><svg viewBox="0 0 1200 400" aria-hidden="true"><text class="banner-text"><textPath href="#bannerWave" startOffset="50%" text-anchor="middle">同行有您<tspan class="dot">・</tspan>教學有光</textPath></text></svg></div>
       </div>
       <div class="lt-tools">
         <span id="ltPool" class="pool"></span>
@@ -638,6 +652,7 @@ const CONFIG = {
 </aside>
 
 <footer>
+  <div class="event-line" id="evLine"></div>
   <div class="contact"><span class="ph" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#phone"/></svg></span><span id="evContact"></span></div>
   <nav><span><a href="#query">桌號查詢</a>｜<a href="#lucky">抽獎登錄</a></span><span>工作人員：<a href="#checkin">報到</a>｜<a href="#lottery">抽獎</a>｜<a href="#sign">列印標示</a></span></nav>
   <svg class="skyline" viewBox="0 0 900 190" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
@@ -652,12 +667,10 @@ const CONFIG = {
       <rect x="720" y="94" width="110" height="88" fill="url(#gBld)"/><rect x="720" y="94" width="110" height="88" fill="url(#pWin2)"/>
     </g>
     <g fill="#7F9A90"><rect x="543" y="46" width="8" height="8"/><rect x="543" y="62" width="8" height="8"/><rect x="543" y="78" width="8" height="8"/><rect x="543" y="94" width="8" height="8"/><rect x="543" y="110" width="8" height="8"/></g>
-    <g fill="#3E7A4E"><circle cx="160" cy="182" r="16"/><circle cx="196" cy="178" r="13"/><circle cx="232" cy="182" r="15"/><circle cx="272" cy="180" r="12"/><circle cx="312" cy="183" r="14"/><circle cx="352" cy="180" r="11"/><circle cx="388" cy="183" r="15"/><circle cx="432" cy="181" r="12"/><circle cx="474" cy="183" r="14"/><circle cx="516" cy="180" r="12"/><circle cx="560" cy="183" r="15"/><circle cx="604" cy="180" r="12"/><circle cx="646" cy="183" r="14"/><circle cx="690" cy="180" r="12"/><circle cx="734" cy="183" r="15"/><circle cx="778" cy="180" r="13"/><circle cx="820" cy="182" r="14"/></g>
-    <g fill="#2F6A40"><circle cx="214" cy="188" r="12"/><circle cx="336" cy="188" r="12"/><circle cx="470" cy="189" r="13"/><circle cx="600" cy="188" r="12"/><circle cx="740" cy="189" r="13"/></g>
-    <path d="M0 100 C 70 110 130 150 160 190 L0 190 Z" fill="url(#gGreen)"/>
-    <path d="M0 84 C 80 92 140 140 180 190 L 164 190 C 132 146 76 106 0 100 Z" fill="url(#gGold)"/>
-    <path d="M900 120 C 850 130 810 160 796 190 L900 190 Z" fill="url(#gGreen)"/>
-    <path d="M900 106 C 846 116 800 150 782 190 L 796 190 C 812 156 852 128 900 120 Z" fill="url(#gGold)"/>
+    <!-- 樹叢：兩端與樓群間各一叢 -->
+    <g><circle cx="159" cy="176" r="10" fill="#2F6A40"/><circle cx="176" cy="174" r="12" fill="#3E7A4E"/><circle cx="166" cy="168" r="11" fill="#4E8A5C"/><circle cx="351" cy="176" r="10" fill="#2F6A40"/><circle cx="368" cy="174" r="12" fill="#3E7A4E"/><circle cx="358" cy="168" r="11" fill="#4E8A5C"/><circle cx="613" cy="176" r="10" fill="#2F6A40"/><circle cx="630" cy="174" r="12" fill="#3E7A4E"/><circle cx="620" cy="168" r="11" fill="#4E8A5C"/><circle cx="833" cy="176" r="10" fill="#2F6A40"/><circle cx="850" cy="174" r="12" fill="#3E7A4E"/><circle cx="840" cy="168" r="11" fill="#4E8A5C"/></g>
+    <!-- 地平線 -->
+    <rect x="80" y="182" width="740" height="2" fill="url(#gGround)"/>
   </svg>
 </footer>
 
@@ -920,12 +933,9 @@ function staffApi(action, params = {}){
 /* =========================================================
    桌號查詢
 ========================================================= */
-$('#evDate').textContent = CONFIG.EVENT.date;
-$('#evTime').textContent = CONFIG.EVENT.time || '';
-$('#evTime').hidden = !CONFIG.EVENT.time;
-CONFIG.EVENT.venue.split('｜').forEach((line, i) => {
-  if (i) $('#evVenue').appendChild(document.createElement('br'));
-  $('#evVenue').appendChild(document.createTextNode(line.trim()));
+// 時間地點（當天參考用，放在頁尾上方）
+[CONFIG.EVENT.date + (CONFIG.EVENT.time ? '　' + CONFIG.EVENT.time : ''), CONFIG.EVENT.venue.split('｜').join(' ')].forEach(t => {
+  const sp = document.createElement('span'); sp.textContent = t; $('#evLine').appendChild(sp);
 });
 $('#evContact').textContent = CONFIG.EVENT.contact;
 if (!CONFIG.GAS_URL) { const d = document.createElement('div'); d.className = 'demo-flag'; d.textContent = '示範模式（假資料）'; document.body.appendChild(d); }
