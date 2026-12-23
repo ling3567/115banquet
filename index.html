@@ -30,6 +30,8 @@ body{
     var(--cream);
   overflow-x:hidden;
 }
+body{display:flex;flex-direction:column}
+.wrap{width:100%;flex:1 0 auto}
 button,input,select{font-family:inherit;font-size:inherit}
 .hidden{display:none!important}
 
@@ -293,7 +295,25 @@ body.v-lottery .gate .card{margin-top:40px}
 .lk-done .nm{font-size:20px;margin-bottom:8px}
 .lk-done .msg{font-family:var(--serif);font-size:22px;color:var(--brown);margin:4px 0 12px}
 .lk-done .msg b{background:linear-gradient(180deg,#E9C66F,#9C7225);-webkit-background-clip:text;background-clip:text;color:transparent;font-size:1.15em}
-.lk-closed{text-align:center;padding:20px 0;color:var(--brown);font-family:var(--serif);font-size:20px}
+.lk-wait{text-align:center;padding:4px 0 2px}
+#view-lucky:has(.lk-wait) .back-link{display:none}
+.lk-badge{position:relative;width:96px;height:96px;margin:4px auto 10px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#2A7C55,#10462F 70%);box-shadow:0 0 0 4px #fff,0 0 0 6px var(--gold),0 12px 26px rgba(16,68,48,.3);display:grid;place-items:center}
+.lk-badge svg{width:50px;height:50px;animation:tw 3.2s ease-in-out infinite}
+.lk-badge.done{background:radial-gradient(circle at 35% 30%,#E9C66F,#9C7225 70%)}
+.lk-wait h3{margin:0;font-family:var(--serif);font-weight:900;font-size:clamp(28px,7vw,38px);letter-spacing:.2em;text-indent:.2em;color:var(--green)}
+.lk-wait .m{margin:6px 0 0;font-family:var(--serif);font-weight:700;color:var(--brown);font-size:clamp(16px,4.2vw,19px);line-height:1.6}
+.lk-count{display:flex;justify-content:center;gap:clamp(8px,2.4vw,14px);margin:18px 0 4px}
+.lk-count div{min-width:clamp(64px,18vw,84px);padding:10px 6px 8px;border-radius:16px;background:linear-gradient(180deg,#1F6A47,#104430);box-shadow:0 0 0 2px #F2DFA6,0 0 0 3.5px var(--gold);color:#fff}
+.lk-count b{display:block;font-family:var(--serif);font-weight:900;font-size:clamp(30px,8vw,40px);line-height:1.1;background:linear-gradient(180deg,#FFF3C9,#EAC66E 55%,#C5953A);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lk-count small{font-size:13px;letter-spacing:.2em;text-indent:.2em;color:var(--gold-l)}
+.lk-steps{list-style:none;counter-reset:st;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0 0;padding:0;text-align:center}
+.lk-steps li{counter-increment:st;background:#fff;border:1px solid var(--line);border-radius:14px;padding:30px 8px 12px;position:relative;font-size:14px;color:var(--muted);line-height:1.5}
+.lk-steps li::before{content:counter(st);position:absolute;top:-14px;left:50%;transform:translateX(-50%);width:30px;height:30px;border-radius:50%;background:linear-gradient(180deg,#F0D78E,#C99A3B 55%,#A57A28);color:#3A2708;font-family:var(--serif);font-weight:900;display:grid;place-items:center;box-shadow:0 0 0 3px #fff}
+.lk-steps b{display:block;color:var(--green);font-family:var(--serif);font-size:16px;margin-bottom:2px}
+.lk-wait .acts{margin-top:18px}
+.lk-wait .acts .btn{display:inline-block;text-decoration:none;border-radius:999px;padding:13px 28px;letter-spacing:.16em}
+.lk-wait .live{margin:12px 0 0;font-size:13px;color:var(--muted)}
+.lk-wait .live i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green-3);margin-right:6px;animation:tw 2s ease-in-out infinite}
 .back-link{text-align:center;margin-top:16px}
 .back-link a{color:var(--green);font-weight:700;text-decoration:none;border-bottom:1.5px solid var(--gold-l)}
 
@@ -305,6 +325,17 @@ body.v-lottery .gate .card{margin-top:40px}
   #view-query .finder{grid-area:finder;margin-top:clamp(40px,9vh,110px)}
   #view-query .cta{grid-area:cta}
   #view-query .title{font-size:clamp(64px,6.4vw,92px)}
+  body.v-lucky .wrap{max-width:1280px}
+  #view-lucky{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"hero card" "hero back" "hero .";column-gap:56px;align-items:start}
+  #view-lucky .hero{grid-area:hero;padding-top:clamp(20px,6vh,70px)}
+  #view-lucky .lucky-card{grid-area:card;margin-top:clamp(40px,9vh,110px);max-width:none;width:100%}
+  #view-lucky .back-link{grid-area:back}
+  #view-lucky .star-title{font-size:clamp(72px,6.6vw,100px)}
+}
+@media (max-width:480px){
+  .lk-steps{grid-template-columns:1fr;gap:18px}
+  .lk-steps li{padding:12px 12px 12px 52px;text-align:left}
+  .lk-steps li::before{left:12px;top:50%;transform:translateY(-50%)}
 }
 @media (max-width:1000px){
   .lt-top{grid-template-columns:1fr auto;grid-template-areas:"brand tools" "head head"}
@@ -402,7 +433,7 @@ const CONFIG = {
     date: '115年12月29日(二)',
     time: '晚上 6:00',
     venue: '桂田酒店二館 2樓｜杜拜國際宴會廳',   // 「｜」處換行
-    contact: '聯絡人：教學部 楊依玲 教學行政管理員（分機 57426）',
+    contact: '聯絡人：教學部 楊依玲 教學行政管理員（分機 4226-6041）',
   },
   POLL_MS: 20000,      // 報到頁自動同步間隔
   RESERVE_TABLE: '3',  // 現場臨時出席預設桌號
@@ -1266,13 +1297,60 @@ const Lucky = (() => {
     }
     $('#lkAgain').onclick = () => { local.del(); form(); };
   }
+  /* 尚未開放／已截止：倒數＋流程說明，開放時自動切換為登錄表單 */
+  let waitTimer = null, pollTimer = null;
+  function stopWait(){ clearInterval(waitTimer); clearInterval(pollTimer); waitTimer = pollTimer = null; }
+  function openTime(msg){
+    const m = String(msg || '').match(/(\d{1,2})\s*\/\s*(\d{1,2})\s*(\d{1,2})\s*[:：]\s*(\d{2})/);
+    if (!m) return null;
+    const t = new Date(new Date().getFullYear(), m[1] - 1, m[2], m[3], m[4]);
+    return t > Date.now() ? t : null;
+  }
+  function waiting(st){
+    stopWait();
+    const msg = st.msg || '目前未開放登錄';
+    const at = openTime(msg);
+    const ended = !at && /截止|結束/.test(msg);
+    const STAR = '<svg viewBox="0 0 40 40" aria-hidden="true"><use href="#star4"/></svg>';
+    box().innerHTML = `<div class="lk-wait">
+      <div class="lk-badge${ended ? ' done' : ''}">${ended ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>' : STAR}</div>
+      <h3>${ended ? '登錄已截止' : '敬請期待'}</h3>
+      <p class="m">${esc(msg)}</p>
+      ${at ? `<div class="lk-count" id="lkCount" aria-live="off">
+        <div><b data-u="h">--</b><small>時</small></div><div><b data-u="m">--</b><small>分</small></div><div><b data-u="s">--</b><small>秒</small></div></div>` : ''}
+      ${ended ? '<p class="hint">謝謝您一年來的支持與付出，祝您有個美好的夜晚！</p>' : `<ol class="lk-steps">
+        <li><b>報到入席</b>至入口報到處報到</li>
+        <li><b>登錄抽獎</b>開放後於此頁填寫資料</li>
+        <li><b>唱名領獎</b>抽中請本人上台領獎</li></ol>`}
+      <div class="acts"><a class="btn btn-green" href="#query">查詢我的桌號</a></div>
+      ${ended ? '' : '<p class="live"><i></i>開放時間一到，本頁會自動切換為登錄表單</p>'}
+    </div>`;
+    if (at) {
+      const pad = n => String(n).padStart(2, '0');
+      const tick = () => {
+        const left = Math.max(0, Math.floor((at - Date.now()) / 1000));
+        const el = $('#lkCount'); if (!el) return;
+        el.querySelector('[data-u=h]').textContent = pad(Math.floor(left / 3600));
+        el.querySelector('[data-u=m]').textContent = pad(Math.floor(left / 60) % 60);
+        el.querySelector('[data-u=s]').textContent = pad(left % 60);
+        if (left === 0) { clearInterval(waitTimer); setTimeout(recheck, 1500); }
+      };
+      tick(); waitTimer = setInterval(tick, 1000);
+    }
+    if (!ended) pollTimer = setInterval(recheck, 30000);
+  }
+  async function recheck(){
+    if (current !== 'lucky') { stopWait(); return; }
+    try { const st = await api('regstatus'); if (st.open) { stopWait(); form(); } } catch(e){}
+  }
   async function start(){
+    stopWait();
     box().innerHTML = '<p class="hint">載入中…</p>';
     const mine = local.get();
     try {
       const st = await api('regstatus');
       if (mine) { done(Object.assign({ already: true }, mine)); return; }
-      if (!st.open) { box().innerHTML = `<div class="lk-closed">${esc(st.msg || '目前未開放登錄')}</div>`; return; }
+      if (!st.open) { waiting(st); return; }
       form();
     } catch(err){
       if (mine) { done(Object.assign({ already: true }, mine)); return; }
