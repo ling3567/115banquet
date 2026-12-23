@@ -40,7 +40,10 @@ button,input,select{font-family:inherit;font-size:inherit}
 .deco svg{position:absolute}
 .deco .rb-tr{top:-40px;right:-90px;width:clamp(240px,40vw,600px)}
 .deco .spk{position:absolute;height:auto;user-select:none}
-.deco .spk-tl{left:-3%;top:70px;width:clamp(200px,28vw,440px)}
+.deco .leaf-img{left:-1.5%;top:clamp(60px,9vh,110px);width:clamp(120px,17vw,280px)}
+body.v-lottery .deco .leaf-img{top:auto;bottom:4%;width:clamp(120px,14vw,240px)}
+body.v-lottery .deco .spk-tl{display:none}
+.deco .spk-tl{left:6%;top:clamp(40px,6vh,80px);width:clamp(140px,16vw,260px);opacity:.75}
 .deco .spk-br{right:-4%;bottom:-3%;width:clamp(220px,30vw,500px);transform:rotate(180deg);opacity:.9}
 .sparkle{position:absolute;border-radius:50%;background:radial-gradient(circle,#fff 0,#F6E3A7 35%,transparent 70%);animation:tw 4s ease-in-out infinite}
 @keyframes tw{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:.95;transform:scale(1.15)}}
@@ -347,6 +350,7 @@ body.v-lottery .gate .card{margin-top:40px}
 }
 @media (max-width:720px){
   .deco .spk{opacity:.7}
+  .deco .leaf-img{opacity:.5;width:110px;left:-22px}
   .tagline{letter-spacing:.16em;text-indent:.16em}
   .ribbon .tw{display:none}
   .lt-top{grid-template-columns:1fr;grid-template-areas:"brand" "head" "tools"}
@@ -474,6 +478,7 @@ const CONFIG = {
       <path d="M200 0 C 290 140 340 320 480 510"/><path d="M220 0 C 305 145 350 325 480 520"/>
     </g>
   </svg>
+  <img class="spk leaf-img" src="images/leaf.webp" alt="">
   <img class="spk spk-tl" src="images/sparkle.webp" alt="">
   <img class="spk spk-br" src="images/sparkle.webp" alt="">
   <i class="sparkle" style="width:16px;height:16px;top:8%;right:30%"></i>
