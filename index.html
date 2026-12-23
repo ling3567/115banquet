@@ -173,6 +173,10 @@ body.v-checkin .skyline{display:none}
 
 /* ---------- staff gate ---------- */
 .gate{max-width:420px;margin:30px auto}
+.gate-ev{font-family:var(--serif);font-weight:700;color:var(--gold-d);letter-spacing:.3em;font-size:14px;margin-bottom:4px}
+.ev-name{font-family:var(--serif);font-weight:900;color:var(--green);letter-spacing:.32em;text-indent:.32em;font-size:clamp(17px,4.4vw,24px);margin-top:clamp(6px,2vw,14px)}
+.ev-name + .invite{margin-top:6px}
+.lt-ev{font-family:var(--serif);font-weight:900;color:var(--green);letter-spacing:.3em;text-indent:.3em;font-size:clamp(16px,min(1.9vw,3vh),30px);line-height:1.2}
 .gate p{color:var(--muted);margin:0 0 14px}
 
 /* ---------- check-in ---------- */
@@ -207,8 +211,23 @@ select.input{flex:0 0 auto;font-size:16px;padding:10px 12px}
 .tag.lucky{background:#FFF4D6;color:var(--gold-d);border:1px solid var(--gold-l)}
 .lk-done .msg{font-family:var(--serif);font-size:22px;color:var(--brown);margin:4px 0 12px}
 .lk-done .msg b{background:linear-gradient(180deg,#E9C66F,#9C7225);-webkit-background-clip:text;background-clip:text;color:transparent;font-size:1.15em}
-.reg-btn{display:block;margin-top:4px;background:none;border:1px dashed var(--gold);color:var(--gold-d);border-radius:8px;padding:3px 8px;font-size:12px;cursor:pointer;width:100%}
-.done-at{font-size:13px;color:var(--green-3);text-align:right}
+.acts-col{display:flex;flex-direction:column;align-items:stretch;gap:6px;min-width:168px}
+.acts-col .done-at .undo{display:inline;margin:0 0 0 8px}
+.reg-btn{font-size:17px;padding:12px 18px;border-radius:999px;letter-spacing:.06em;white-space:nowrap}
+.reg-ok{text-align:center;font-weight:700;color:var(--gold-d);background:#FFF4D6;border:1px solid var(--gold-l);border-radius:999px;padding:10px 14px;font-size:15px}
+.reg-na{text-align:center;color:var(--muted);font-size:13px;padding:6px 0}
+.ck-btn{align-self:flex-end;background:#fff;border:1px solid var(--green);color:var(--green);border-radius:999px;padding:3px 14px;font-size:13px;font-weight:700;cursor:pointer}
+.ck-btn:hover{background:#EEF6F0}
+.stat.hl{background:linear-gradient(180deg,#FFF7DF,#FFEFC4);border-color:var(--gold-l)}
+.stat.hl .v{color:var(--gold-d)}
+@media (max-width:560px){
+  .row{grid-template-columns:52px 1fr}
+  .acts-col{grid-column:1/-1;flex-direction:row;align-items:center;min-width:0}
+  .acts-col .reg-btn,.acts-col .reg-ok,.acts-col .reg-na{flex:1}
+  .acts-col .ck-btn{align-self:center;padding:8px 16px}
+  .acts-col .done-at{flex:0 0 auto}
+}
+.done-at{font-size:12px;color:var(--green-3);text-align:right}
 .done-at .undo{display:block;margin-top:2px;background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;font-size:12px}
 .tables{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-top:10px}
 .tchip{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center;cursor:pointer}
@@ -237,7 +256,34 @@ details.box[open] summary::before{content:"▾ "}
 
 /* ---------- lottery（舞台投影；邀請卡米白底＋綠金） ---------- */
 body.v-checkin .deco{opacity:.35}
-body.v-lottery .wrap{max-width:1440px}
+body.v-lottery .wrap{max-width:min(1680px,100%);display:flex;flex-direction:column;padding-bottom:clamp(14px,2.4vh,30px)}
+/* 抽獎頁撐滿整個畫面（投影／全螢幕時下方不留白） */
+body.v-lottery #view-lottery:not(.hidden){flex:1;display:flex;flex-direction:column}
+body.v-lottery .lt-stage{flex:1;display:flex;flex-direction:column}
+body.v-lottery .drum{flex:1;align-content:center;width:100%;margin:clamp(10px,2vh,26px) auto}
+/* 一次抽多位：獎項標題縮小，讓得獎者在一個畫面內 */
+.lt-stage.compact .prize-name{font-size:clamp(30px,min(3.6vw,5.4vh),72px);display:inline;margin-right:.3em}
+.lt-stage.compact .prize-item{display:inline;font-size:clamp(18px,min(2vw,3.2vh),38px)}
+.lt-stage.compact .prize-by{font-size:clamp(17px,min(1.8vw,3vh),34px)}
+@media (min-height:700px){ body.v-lottery .lt-top .banner.sm{width:min(400px,100%)} }
+/* 依螢幕高度收合留白，讓 1280×720～1920×1080 投影都能一頁看完 */
+@media (min-width:721px){
+  body.v-lottery .lt-title{font-size:clamp(30px,min(5vw,7.2vh),68px)}
+  body.v-lottery .lt-top .banner.sm{width:min(400px,40vh,100%)}
+  body.v-lottery .lt-stage{margin-top:clamp(6px,1.2vh,22px);padding:clamp(12px,2.2vh,38px) clamp(14px,3vw,38px)}
+  body.v-lottery .slot{padding:clamp(10px,2vh,30px) clamp(16px,2vw,34px)}
+  body.v-lottery .slot .ops{margin-top:clamp(6px,1.1vh,12px)}
+  body.v-lottery .drum{margin:clamp(8px,1.6vh,26px) auto}
+  body.v-lottery .kbd{margin-top:clamp(6px,1vh,12px)}
+}
+@media (min-width:721px) and (max-height:800px){
+  body.v-lottery .kbd{display:none}
+  body.v-lottery .drum.multi .slot{padding:8px 14px}
+  body.v-lottery .prize-meta{margin-top:2px}
+  body.v-lottery .controls .go{padding-top:10px;padding-bottom:10px}
+  body.v-lottery .controls select{padding-top:9px;padding-bottom:9px}
+  body.v-lottery .wrap{padding-top:10px;padding-bottom:12px}
+}
 body.v-lottery footer{display:none}
 .lt-top{display:grid;grid-template-columns:1fr auto 1fr;grid-template-areas:"brand head tools";align-items:center;gap:12px 18px}
 .lt-top .brand{grid-area:brand}
@@ -253,17 +299,26 @@ body.v-lottery footer{display:none}
 .lt-stage{margin-top:clamp(14px,2vw,22px);border-radius:28px;padding:clamp(18px,3vw,38px) clamp(14px,3vw,38px);background:linear-gradient(180deg,rgba(255,253,247,.97),rgba(250,242,222,.97));box-shadow:0 30px 70px rgba(90,64,20,.22);border:3px solid var(--gold);position:relative}
 .lt-stage::before{content:"";position:absolute;inset:9px;border:1px solid rgba(198,154,61,.55);border-radius:20px;pointer-events:none}
 .prize-head{text-align:center}
-.prize-name{font-family:var(--serif);font-weight:900;font-size:clamp(36px,5.4vw,78px);color:var(--green);letter-spacing:.12em;text-indent:.12em;line-height:1.15}
-.prize-item{font-family:var(--serif);font-size:clamp(19px,2.4vw,32px);color:var(--brown);margin-top:4px;font-weight:900}
-.prize-meta{color:var(--muted);font-size:clamp(14px,1.4vw,18px);margin-top:4px}
+.prize-name{font-family:var(--serif);font-weight:900;font-size:clamp(38px,min(5.6vw,8.2vh),110px);color:var(--green);letter-spacing:.12em;text-indent:.12em;line-height:1.15}
+.prize-item{font-family:var(--serif);font-size:clamp(20px,min(2.6vw,4vh),48px);color:var(--brown);margin-top:4px;font-weight:900}
+.prize-by{font-family:var(--serif);font-weight:900;color:var(--gold-d);font-size:clamp(20px,min(2.6vw,4vh),46px);margin-top:2px;letter-spacing:.06em}
+.prize-by:empty{display:none}
+.prize-by small{font-family:var(--sans);font-weight:700;font-size:.55em;color:var(--muted);letter-spacing:.2em;margin-right:.6em;vertical-align:.2em}
+.prize-meta{color:var(--muted);font-size:clamp(15px,min(1.4vw,2.2vh),24px);margin-top:4px}
 .drum{margin:clamp(18px,2.6vw,34px) auto;display:grid;gap:clamp(14px,1.6vw,22px);justify-content:center;grid-template-columns:repeat(var(--cols,1),minmax(0,1fr));max-width:1240px;padding:0 6px}
 .slot{min-width:min(100%,clamp(240px,34vw,600px));background:linear-gradient(180deg,#1F6A47,#0F4430);color:#fff;border-radius:clamp(24px,3vw,44px);padding:clamp(16px,2vw,30px) clamp(16px,2vw,34px);text-align:center;box-shadow:0 0 0 3px #F2DFA6,0 0 0 6px var(--gold),0 14px 30px rgba(15,68,48,.3);position:relative}
 .drum.multi .slot{min-width:0;padding:clamp(12px,1.4vw,22px)}
-.slot .nm{font-family:var(--serif);font-weight:900;font-size:clamp(46px,7vw,124px);line-height:1.15;letter-spacing:.08em}
-.drum.multi .slot .nm{font-size:clamp(28px,3.6vw,64px)}
-.slot .meta{color:var(--gold-l);font-size:clamp(15px,1.8vw,28px);margin-top:4px;min-height:1.3em}
+.slot .un{font-family:var(--serif);font-weight:900;color:#F2DFA6;font-size:clamp(20px,min(3vw,4.4vh),56px);letter-spacing:.12em;line-height:1.2;min-height:1.2em}
+.drum.multi .slot .un{font-size:clamp(14px,min(1.6vw,2.6vh),30px)}
+.slot .nm{font-family:var(--serif);font-weight:900;font-size:clamp(46px,min(8vw,12vh),160px);line-height:1.15;letter-spacing:.08em}
+.drum.multi .slot .nm{font-size:clamp(26px,min(3.4vw,5.4vh),68px)}
+.slot .meta{color:var(--gold-l);font-size:clamp(15px,min(1.8vw,2.8vh),32px);margin-top:2px;min-height:1.3em}
+.drum.multi .slot .meta{font-size:clamp(13px,min(1.3vw,2.2vh),24px)}
+.drum.multi .slot .ops{margin-top:6px}
+.drum.multi .slot .ops .btn{font-size:13px;padding:5px 10px}
 .slot .meta b{font-family:var(--serif);font-size:1.25em;color:#fff;margin:0 .15em}
-.slot.idle .nm{color:var(--gold-l);font-size:clamp(36px,5vw,84px);letter-spacing:.2em;text-indent:.2em}
+.slot.idle .un{display:none}
+.slot.idle .nm{color:var(--gold-l);font-size:clamp(40px,min(6vw,11vh),110px);letter-spacing:.2em;text-indent:.2em}
 .slot.rolling .nm{filter:blur(.6px)}
 .slot.win{animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
 .slot.win .nm{background:linear-gradient(180deg,#FFF3C9,#EAC66E 50%,#C5953A);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -274,9 +329,9 @@ body.v-lottery footer{display:none}
 .slot .st{position:absolute;top:10px;right:16px;font-size:13px;color:var(--gold-l);letter-spacing:.1em}
 @keyframes pop{0%{transform:scale(.85)}100%{transform:scale(1)}}
 .controls{display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap}
-.controls select{font-size:18px;padding:12px 14px;border-radius:999px;border:1.5px solid var(--line);background:#fff;max-width:100%;color:var(--ink)}
+.controls select{font-size:clamp(16px,1.25vw,20px);padding:12px 14px;border-radius:999px;border:1.5px solid var(--line);background:#fff;max-width:100%;color:var(--ink)}
 .go{font-size:clamp(20px,2.4vw,30px);padding:16px clamp(30px,4vw,60px);border-radius:999px;letter-spacing:.3em;box-shadow:0 0 0 3px #fff,0 0 0 5px var(--gold),0 10px 24px rgba(165,122,40,.35)}
-.kbd{color:var(--muted);font-size:13px;text-align:center;margin-top:12px}
+.kbd{color:var(--muted);font-size:clamp(13px,1vw,16px);text-align:center;margin-top:12px}
 .drawer{position:fixed;top:0;right:0;bottom:0;width:min(460px,92vw);background:var(--paper);z-index:65;box-shadow:-20px 0 50px rgba(0,0,0,.3);padding:22px;overflow:auto;transform:translateX(105%);transition:transform .25s;border-left:3px solid var(--gold)}
 .drawer.open{transform:none}
 .drawer h3{font-family:var(--serif);color:var(--green);margin:0 0 10px;display:flex;justify-content:space-between;align-items:center}
@@ -560,6 +615,7 @@ const CONFIG = {
   <!-- ============ 摸彩登錄（與會者） ============ -->
   <section id="view-lucky" class="hidden">
     <header class="hero">
+      <div class="ev-name">教學年終感謝餐會</div>
       <div class="invite">幸運摸彩</div>
       <div class="title-wrap"><img class="title-spk" src="images/sparkle.webp" alt=""><h1 class="star-title"><span class="g">您是今晚的</span><span class="gold-text">幸運星嗎？</span></h1></div>
       <svg class="swash" viewBox="0 0 560 60" aria-hidden="true"><use href="#swash"/></svg>
@@ -589,16 +645,16 @@ const CONFIG = {
   <!-- ============ 報到 ============ -->
   <section id="view-checkin" class="hidden">
     <div class="ck-head">
-      <h1>報到系統<span>教學年終感謝餐會</span></h1>
+      <h1>摸彩登錄協助<span>教學年終感謝餐會</span></h1>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <button class="btn btn-gold btn-sm" id="ckWalkin">＋ 臨時出席</button>
         <button class="btn btn-ghost btn-sm" id="ckSync">↻ 同步</button>
       </div>
     </div>
     <div class="stats">
+      <div class="stat hl"><div class="k">已摸彩登錄</div><div class="v" id="sReg">0</div></div>
       <div class="stat"><div class="k">已報到</div><div class="v" id="sDone">0 <small>/ 0</small></div><div class="bar"><i id="sBar" style="width:0"></i></div></div>
       <div class="stat"><div class="k">未報到</div><div class="v" id="sLeft">0</div></div>
-      <div class="stat"><div class="k">已摸彩登錄</div><div class="v" id="sReg">0</div></div>
       <div class="stat"><div class="k">素食（已到 / 全部）</div><div class="v" id="sVeg">0 <small>/ 0</small></div></div>
       <div class="stat"><div class="k">最後同步</div><div class="v" style="font-size:20px" id="sTime">—</div></div>
     </div>
@@ -621,6 +677,7 @@ const CONFIG = {
     <div class="lt-top">
       <a class="brand" href="#query" aria-label="奇美醫院"><svg viewBox="0 0 44 44" aria-hidden="true"><use href="#emblem"/></svg><span><b><small>奇美醫療財團法人</small>奇美醫院</b><i>Chi Mei Medical Center</i></span></a>
       <div class="lt-head">
+        <div class="lt-ev">教學年終感謝餐會</div>
         <div class="lt-title gold-text">幸運摸彩</div>
         <div class="banner sm" role="img" aria-label="同行有您・教學有光"><svg viewBox="0 0 1200 400" aria-hidden="true"><text class="banner-text"><textPath href="#bannerWave" startOffset="50%" text-anchor="middle">同行有您<tspan class="dot">・</tspan>教學有光</textPath></text></svg></div>
       </div>
@@ -638,6 +695,7 @@ const CONFIG = {
       <div class="prize-head">
         <div class="prize-name" id="pzName">—</div>
         <div class="prize-item" id="pzItem"></div>
+        <div class="prize-by" id="pzBy"></div>
         <div class="prize-meta" id="pzMeta"></div>
       </div>
       <div class="drum" id="drum"></div>
@@ -647,13 +705,14 @@ const CONFIG = {
         <select id="pzN" aria-label="抽出人數"></select>
         <button class="btn btn-gold go" id="goBtn">開始抽獎</button>
       </div>
-      <div class="kbd">空白鍵：開始 / 停止　｜　中獎者請上台領獎，不在場視同放棄；未到場者按「未到重抽」</div>
+      <div class="kbd">空白鍵：開始抽獎　｜　得獎者須本人在場領獎，唱名未到者按「未到重抽」</div>
     </div>
   </section>
 
   <!-- ============ 工作人員登入 ============ -->
   <section id="view-gate" class="hidden gate">
     <div class="card">
+      <div class="gate-ev">教學年終感謝餐會</div>
       <h2 id="gateTitle">工作人員登入</h2>
       <p>請輸入工作人員密碼。</p>
       <form class="field" id="gateForm">
@@ -673,7 +732,7 @@ const CONFIG = {
 <footer>
   <div class="event-line" id="evLine"></div>
   <div class="event-line contact-line" id="evContact"></div>
-  <nav><span><a href="#query">桌號查詢</a>｜<a href="#lucky">摸彩登錄</a></span><span class="staff-only">工作人員：<a href="#checkin">報到</a>｜<a href="#lottery">抽獎</a>｜<a href="#sign">列印標示</a></span></nav>
+  <nav><span><a href="#query">桌號查詢</a>｜<a href="#lucky">摸彩登錄</a></span><span class="staff-only">工作人員：<a href="#checkin">協助登錄・報到</a>｜<a href="#lottery">抽獎</a>｜<a href="#sign">列印標示</a></span></nav>
   <svg class="skyline" viewBox="55 0 900 190" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
     <g stroke="#C9D1D2" stroke-width="1">
       <rect x="180" y="102" width="120" height="80" fill="url(#gBld)"/><rect x="180" y="102" width="120" height="80" fill="url(#pWin)"/>
@@ -936,7 +995,7 @@ function route(){
 }
 function showGate(view){
   $('#view-gate').classList.remove('hidden');
-  $('#gateTitle').textContent = view === 'lottery' ? '抽獎系統登入' : '報到系統登入';
+  $('#gateTitle').textContent = view === 'lottery' ? '抽獎系統登入' : '摸彩登錄協助・登入';
   $('#gateErr').textContent = CONFIG.GAS_URL ? '' : '（示範模式：密碼 1229）';
   setTimeout(() => $('#gateKey').focus(), 50);
 }
@@ -1043,12 +1102,15 @@ const Checkin = (() => {
     const main = p.table === '主桌';
     return `<div class="row${p.checkin ? ' done' : ''}" data-id="${esc(p.id)}">
       <div class="tno${main ? ' main' : ''}">${esc(main ? '主桌' : p.table)}</div>
-      <div class="who"><div class="nm">${esc(p.name)}<small>${esc(p.title)}</small>${p.diet === '素' ? '<span class="tag veg">素</span>' : ''}${p.note === '現場新增' ? '<span class="tag walk">臨時</span>' : ''}${p.reg ? '<span class="tag lucky">★ 已摸彩登錄</span>' : ''}</div>
+      <div class="who"><div class="nm">${esc(p.name)}<small>${esc(p.title)}</small>${p.diet === '素' ? '<span class="tag veg">素</span>' : ''}${p.note === '現場新增' ? '<span class="tag walk">臨時</span>' : ''}${p.reg ? '<span class="tag lucky">★ 已登錄</span>' : ''}</div>
         <div class="un">${esc(p.unit)}${p.group ? '・' + esc(p.group) : ''}</div></div>
-      <div>${p.checkin
-        ? `<div class="done-at">✓ 已報到 ${esc(String(p.checkin).slice(-8, -3))}<button class="undo" data-act="undo">取消報到</button></div>`
-        : `<button class="btn btn-green" data-act="in">報到</button>`}
-        ${!p.reg && p.eligible ? '<button class="reg-btn" data-act="reg">★ 代為摸彩登錄</button>' : ''}</div></div>`;
+      <div class="acts-col">
+        ${p.reg ? '<div class="reg-ok">★ 已摸彩登錄</div>'
+          : p.eligible ? '<button class="btn btn-gold reg-btn" data-act="reg">★ 代為摸彩登錄</button>'
+          : '<div class="reg-na">不列入抽獎</div>'}
+        ${p.checkin
+          ? `<div class="done-at">✓ 已報到 ${esc(String(p.checkin).slice(-8, -3))}<button class="undo" data-act="undo">取消</button></div>`
+          : `<button class="ck-btn" data-act="in">報到</button>`}</div></div>`;
   }
   async function toggle(id, on){
     const p = people.find(x => x.id === id); if (!p) return;
@@ -1148,8 +1210,8 @@ const Lottery = (() => {
     $('#pzItem').textContent = p ? p.item : '';
     const qb = p && p.quotaBy && (p.quotaBy.staff || p.quotaBy.sp) ? p.quotaBy : null;
     const db = p && p.drawnBy;
+    $('#pzBy').innerHTML = p && p.sponsor ? `<small>提供</small>${esc(p.sponsor)}` : '';
     $('#pzMeta').innerHTML = p ? [
-      p.sponsor && ('提供：' + esc(p.sponsor)),
       `名額 ${p.quota}${qb ? `（${[qb.staff && '同仁 ' + qb.staff, qb.sp && 'SP ' + qb.sp].filter(Boolean).join('・')}${qb.staff + qb.sp < p.quota ? '・其餘不限' : ''}）` : ''}`,
       `已抽出 ${p.drawn}${db && p.drawn ? `（同仁 ${db.staff}・SP ${db.sp}）` : ''}・剩餘 ${p.left}`,
     ].filter(Boolean).join('　') + (p.warn ? `<div class="err">${esc(p.warn)}</div>` : '') : '';
@@ -1176,13 +1238,14 @@ const Lottery = (() => {
   }
   function setCols(n){
     const d = $('#drum');
+    $('.lt-stage').classList.toggle('compact', n > 3);
     const cols = n <= 3 ? n : n === 4 ? 2 : n <= 6 ? 3 : n <= 8 ? 4 : 5;
     d.style.setProperty('--cols', cols);
     d.classList.toggle('multi', n > 1);
   }
   function idleDrum(){
     shown = []; setCols(1);
-    $('#drum').innerHTML = `<div class="slot idle"><div class="nm">敬請期待</div><div class="meta">按下「開始抽獎」</div></div>`;
+    $('#drum').innerHTML = `<div class="slot idle"><div class="un">&nbsp;</div><div class="nm">敬請期待</div><div class="meta">按下「開始抽獎」</div></div>`;
   }
   const rnd = () => {
     const k = $('#pzType').value;
@@ -1191,26 +1254,24 @@ const Lottery = (() => {
   };
   function startRoll(n){
     setCols(n);
-    $('#drum').innerHTML = Array.from({ length: n }, () => `<div class="slot rolling"><div class="nm">${esc(rnd())}</div><div class="meta">&nbsp;</div></div>`).join('');
+    $('#drum').innerHTML = Array.from({ length: n }, () => `<div class="slot rolling"><div class="un">&nbsp;</div><div class="nm">${esc(rnd())}</div><div class="meta">&nbsp;</div></div>`).join('');
     clearInterval(rollTimer);
     rollTimer = setInterval(() => $('#drum').querySelectorAll('.slot.rolling .nm').forEach(el => { el.textContent = rnd(); }), 55);
   }
+  // 按一次「開始抽獎」：名字自動跑 ROLL_MS 後逐漸放慢，停下即顯示得獎者（不需再按停止）
+  const ROLL_MS = 2000;
   async function go(){
     $('#goBtn').blur();
-    if (mode === 'idle' || mode === 'result') {
-      const p = pz(); if (!p || p.left <= 0 || !avNow()) return;
-      mode = 'rolling';
-      startRoll(Math.min(Number($('#pzN').value) || 1, avNow()));
-      $('#goBtn').textContent = '停！';
-      $('#pzSel').disabled = $('#pzN').disabled = $('#pzType').disabled = true;
-      return;
-    }
-    if (mode !== 'rolling') return;
+    if (mode !== 'idle' && mode !== 'result') return;
+    const p = pz(); if (!p || p.left <= 0 || !avNow()) return;
     mode = 'drawing';
-    $('#goBtn').disabled = true; $('#goBtn').textContent = '開獎中…';
-    const p = pz();
+    const n = Math.min(Number($('#pzN').value) || 1, avNow());
+    startRoll(n);
+    $('#goBtn').disabled = true; $('#goBtn').textContent = '抽獎中…';
+    $('#pzSel').disabled = $('#pzN').disabled = $('#pzType').disabled = true;
     try {
-      const [r] = await Promise.all([staffApi('draw', { prize: p.name, n: $('#drum').querySelectorAll('.slot').length, type: $('#pzType').value || 'all' }), slowDown()]);
+      const req = staffApi('draw', { prize: p.name, n, type: $('#pzType').value || 'all' });
+      const [r] = await Promise.all([req, new Promise(res => setTimeout(res, ROLL_MS)).then(slowDown)]);
       clearInterval(rollTimer);
       S = r; shown = r.drawn.slice();
       reveal();
@@ -1231,7 +1292,7 @@ const Lottery = (() => {
       const tick = () => {
         $('#drum').querySelectorAll('.slot.rolling .nm').forEach(el => { el.textContent = rnd(); });
         delay *= 1.18; steps++;
-        if (steps < 16) rollTimer = setTimeout(tick, delay); else res();
+        if (steps < 13) rollTimer = setTimeout(tick, delay); else res();
       };
       tick();
     });
@@ -1240,8 +1301,9 @@ const Lottery = (() => {
     const cls = w.status === '已領獎' ? ' claimed' : w.status === '未到重抽' ? ' absent' : '';
     return `<div class="slot win${cls}" data-wid="${esc(w.wid)}">
       <div class="st">${esc(w.status === '待確認' ? '' : w.status)}</div>
+      <div class="un">${esc(w.table === 'SP' ? '標準化病人' : (w.unit || ''))}</div>
       <div class="nm">${esc(w.name)}</div>
-      <div class="meta">${w.table === 'SP' ? '' : esc(w.unit) + '　'}${tableHTML(w.table)}</div>
+      <div class="meta">${w.table === 'SP' ? '' : tableHTML(w.table)}</div>
       ${w.status === '待確認' ? `<div class="ops"><button class="btn btn-gold" data-op="ok">✓ 領獎</button><button class="btn btn-ghost" style="color:#EBD391;border-color:#EBD391" data-op="re">未到重抽</button></div>` : ''}
     </div>`;
   }
@@ -1258,7 +1320,7 @@ const Lottery = (() => {
     }
     if (!confirm(`確定「${shown[i].name}」未到場，並重抽一位？`)) return;
     const slot = $('#drum').querySelector(`[data-wid="${CSS.escape(wid)}"]`);
-    slot.className = 'slot rolling'; slot.innerHTML = `<div class="nm">${esc(rnd())}</div><div class="meta">&nbsp;</div>`;
+    slot.className = 'slot rolling'; slot.innerHTML = `<div class="un">&nbsp;</div><div class="nm">${esc(rnd())}</div><div class="meta">&nbsp;</div>`;
     clearInterval(rollTimer);
     rollTimer = setInterval(() => $('#drum').querySelectorAll('.slot.rolling .nm').forEach(el => { el.textContent = rnd(); }), 55);
     try {
