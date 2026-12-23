@@ -108,9 +108,14 @@ function upgrade() {
   Logger.log('「獎項」欄位：' + head.join('、'));
 }
 
+// 工作人員密碼請到「專案設定 → 指令碼屬性」把 STAFF_KEY 改成 8 碼以上、不好猜的密碼
+// （不要寫在程式碼裡，程式碼放在 GitHub 上別人看得到）。
 function requireKey_(p) {
   const key = PropertiesService.getScriptProperties().getProperty('STAFF_KEY') || DEFAULT_KEY;
-  if (String(p.key || '') !== String(key)) throw new Error('密碼錯誤');
+  if (String(p.key || '') !== String(key)) {
+    Utilities.sleep(2000);   // 密碼錯誤時延遲回應，讓人無法快速一直猜
+    throw new Error('密碼錯誤');
+  }
 }
 
 function withLock_(fn) {

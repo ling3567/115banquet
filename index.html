@@ -39,10 +39,11 @@ button,input,select{font-family:inherit;font-size:inherit}
 .deco{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
 .deco svg{position:absolute}
 .deco .rb-tr{top:-40px;right:-90px;width:clamp(240px,40vw,600px)}
+.deco .rb-tl{right:auto;left:-90px;transform:scaleX(-1)}
+.deco .spk-bl{left:-4%;bottom:-3%;width:clamp(220px,30vw,500px);transform:rotate(180deg) scaleX(-1);opacity:.9}
+@media (max-width:1099px){ .deco .rb-tl,.deco .spk-bl{display:none} }
+@media (min-width:1100px){ .brand{background:rgba(251,246,234,.92);border-radius:999px;padding:6px 18px 6px 6px;box-shadow:0 0 18px 10px rgba(251,246,234,.85)} }
 .deco .spk{position:absolute;height:auto;user-select:none}
-/* 金葉：一般頁跟著標題（.hero-leaf），抽獎頁放左下角 */
-.deco .leaf-img{display:none}
-body.v-lottery .deco .leaf-img{display:block;left:-1.5%;bottom:4%;width:clamp(120px,14vw,240px)}
 .deco .spk-br{right:-4%;bottom:-3%;width:clamp(220px,30vw,500px);transform:rotate(180deg);opacity:.9}
 .sparkle{position:absolute;border-radius:50%;background:radial-gradient(circle,#fff 0,#F6E3A7 35%,transparent 70%);animation:tw 4s ease-in-out infinite}
 @keyframes tw{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:.95;transform:scale(1.15)}}
@@ -75,9 +76,6 @@ body.v-lottery .topbar,body.v-sign .topbar{display:none}
 .banner-text .dot{fill:var(--gold-l)}
 .banner.sm{width:min(460px,92vw);margin:-4px auto -10px}
 .title-wrap{position:relative;display:inline-block}
-.hero-leaf{position:absolute;right:calc(100% - 14px);top:-14%;width:clamp(96px,32%,170px);height:auto;pointer-events:none;z-index:-1;transform:rotate(-6deg)}
-#view-lucky .hero-leaf{top:-8%;width:clamp(90px,28%,160px)}
-@media (max-width:640px){ .hero-leaf{right:calc(100% - 34px);width:92px;opacity:.6} }
 .title-spk{position:absolute;right:-22%;top:-30%;width:58%;max-width:260px;pointer-events:none;z-index:-1}
 .ribbon{position:relative;display:block;padding:clamp(10px,2.6vw,16px) clamp(30px,8vw,66px);background:linear-gradient(180deg,#22704C 0%,#145036 60%,#0E4029 100%);color:#fff;font-family:var(--serif);font-weight:900;font-style:italic;font-size:clamp(19px,5.6vw,36px);letter-spacing:.1em;white-space:nowrap;clip-path:polygon(0 18%,100% 0,95% 52%,100% 100%,0 86%,5% 50%);transform:rotate(-1.2deg)}
 .ribbon b{color:var(--gold-l);margin:0 .35em}
@@ -123,6 +121,9 @@ body.v-lottery .topbar,body.v-sign .topbar{display:none}
 .pill-form .input:focus{box-shadow:0 0 0 3px rgba(235,211,145,.9)}
 .pill-form .btn{border-radius:999px;font-size:clamp(17px,4.4vw,19px);padding:13px clamp(18px,4vw,30px);letter-spacing:.2em}
 .finder .hint{text-align:center}
+html:not(.staff-mode) .staff-only{display:none!important}
+.nw{display:inline-block}
+@media (max-width:720px){ .finder .hint .nw{display:block} }
 .result{margin-top:18px}
 .result:empty{display:none}
 .result.card{padding:clamp(16px,4vw,26px)}
@@ -153,16 +154,15 @@ footer{position:relative;z-index:1;text-align:center;color:var(--muted);font-siz
 .event-line span + span::before{content:"";display:inline-block;width:5px;height:5px;margin:0 14px;border-radius:50%;background:var(--gold);vertical-align:middle}
 .event-line::before,.event-line::after{content:"";width:clamp(18px,6vw,60px);height:1.5px;background:linear-gradient(90deg,transparent,var(--gold));margin:0 12px}
 .event-line::after{transform:scaleX(-1)}
-body.v-checkin .event-line{display:none}
+body.v-checkin .event-line:not(.contact-line){display:none}
+.contact-line{font-size:clamp(13px,3.4vw,15px);font-weight:600;color:var(--ink);margin-bottom:10px}
+.contact-line::before,.contact-line::after{visibility:hidden}
 @media (max-width:560px){
   .event-line{flex-direction:column;gap:2px}
   .event-line span + span::before{display:none}
   .event-line::before,.event-line::after{display:none}
 }
-@media (max-width:1099px){ .hero .tagline{margin-bottom:clamp(24px,5vw,40px)} }
-footer .contact{display:inline-flex;align-items:center;gap:10px;color:var(--ink);font-weight:700;font-size:clamp(14px,3.6vw,16px);letter-spacing:.08em;margin:0 16px 8px;text-align:left}
-footer .ph{width:34px;height:34px;flex:0 0 auto;border-radius:50%;background:var(--green);display:grid;place-items:center;box-shadow:0 4px 10px rgba(16,68,48,.25)}
-footer .ph svg{width:18px;height:18px}
+.hero .tagline{margin-bottom:clamp(24px,5vw,40px)}
 footer nav{padding:0 16px;line-height:1.9}
 footer nav span{display:inline-block;margin:0 6px}
 footer a{color:var(--muted);text-decoration:none;margin:0 6px;white-space:nowrap}
@@ -342,18 +342,16 @@ body.v-lottery .gate .card{margin-top:40px}
 
 /* ---------- 響應式：平板與手機 ---------- */
 @media (min-width:1100px){
-  body.v-query .wrap{max-width:1280px}
-  #view-query{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);grid-template-areas:"hero finder" "hero cta" "hero ." ;column-gap:56px;align-items:start}
-  #view-query .hero{grid-area:hero;position:sticky;top:12px}
-  #view-query .finder{grid-area:finder;margin-top:clamp(40px,9vh,110px)}
-  #view-query .cta{grid-area:cta}
-  #view-query .title{font-size:clamp(64px,6.4vw,92px)}
-  body.v-lucky .wrap{max-width:1280px}
-  #view-lucky{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"hero card" "hero back" "hero .";column-gap:56px;align-items:start}
-  #view-lucky .hero{grid-area:hero;padding-top:clamp(20px,6vh,70px)}
-  #view-lucky .lucky-card{grid-area:card;margin-top:clamp(40px,9vh,110px);max-width:none;width:100%}
-  #view-lucky .back-link{grid-area:back}
-  #view-lucky .star-title{font-size:clamp(72px,6.6vw,100px)}
+  /* 電腦版：與手機相同的置中單欄，座位結果改為左右並排 */
+  body.v-query .wrap,body.v-lucky .wrap{max-width:1040px}
+  #view-query .hero,#view-query .finder,#view-query .cta{max-width:760px;margin-left:auto;margin-right:auto}
+  #view-query .cta{margin-top:26px}
+  #view-query .title{font-size:clamp(64px,5.4vw,86px)}
+  .hero .banner{width:min(560px,100%)}
+  .seat-grid{display:grid;grid-template-columns:260px minmax(0,1fr);gap:28px;align-items:center;margin-top:8px}
+  .seat-grid .seat-card{width:100%;margin:0 0 10px}
+  .seat-grid .map{margin:0;max-width:none}
+  #view-lucky .star-title{font-size:clamp(64px,5.4vw,86px)}
 }
 @media (max-width:480px){
   .lk-steps{grid-template-columns:1fr;gap:18px}
@@ -481,7 +479,6 @@ const CONFIG = {
   <symbol id="swash" viewBox="0 0 560 60"><path d="M20 44 C 140 26 330 20 470 22 C 520 23 548 16 540 6 C 534 -1 516 6 520 16" fill="none" stroke="url(#gLeaf)" stroke-width="3" stroke-linecap="round"/><path d="M60 50 C 190 34 360 30 500 30" fill="none" stroke="url(#gLeaf)" stroke-width="1.4" stroke-linecap="round" opacity=".7"/></symbol>
   <symbol id="star4" viewBox="0 0 40 40"><path d="M20 0 C 22 14 26 18 40 20 C 26 22 22 26 20 40 C 18 26 14 22 0 20 C 14 18 18 14 20 0Z" fill="#F2C94C"/></symbol>
   <symbol id="sprout" viewBox="0 0 64 56"><g fill="none" stroke="#E9C66F" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M30 54 C 30 40 33 28 42 18"/><path d="M42 18 C 40 6 50 0 60 2 C 62 14 54 22 42 18Z"/><path d="M33 34 C 22 26 10 28 4 34 C 12 44 26 42 33 34Z"/><path d="M36 28 C 34 18 26 12 18 12 C 18 22 26 28 36 28Z"/></g></symbol>
-  <symbol id="phone" viewBox="0 0 24 24"><path fill="#fff" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2z"/></symbol>
 </svg>
 
 <div class="deco" aria-hidden="true">
@@ -494,8 +491,17 @@ const CONFIG = {
       <path d="M200 0 C 290 140 340 320 480 510"/><path d="M220 0 C 305 145 350 325 480 520"/>
     </g>
   </svg>
-  <img class="spk leaf-img" src="images/leaf.webp" alt="">
   <img class="spk spk-br" src="images/sparkle.webp" alt="">
+  <svg class="rb-tr rb-tl" viewBox="0 0 480 520" fill="none">
+    <path d="M300 0 C 360 120 380 260 480 380 L480 0 Z" fill="url(#gGreen)"/>
+    <path d="M250 0 C 320 130 350 280 480 420 L480 395 C 370 270 340 140 290 0 Z" fill="url(#gGold)" opacity=".9"/>
+    <g stroke="url(#gGold)" stroke-width="1" opacity=".9">
+      <path d="M120 0 C 230 120 300 300 480 470"/><path d="M140 0 C 245 125 310 305 480 480"/>
+      <path d="M160 0 C 260 130 320 310 480 490"/><path d="M180 0 C 275 135 330 315 480 500"/>
+      <path d="M200 0 C 290 140 340 320 480 510"/><path d="M220 0 C 305 145 350 325 480 520"/>
+    </g>
+  </svg>
+  <img class="spk spk-bl" src="images/sparkle.webp" alt="">
   <i class="sparkle" style="width:16px;height:16px;top:8%;right:30%"></i>
   <i class="sparkle" style="width:10px;height:10px;top:24%;right:10%;animation-delay:1.1s"></i>
   <i class="sparkle" style="width:12px;height:12px;top:46%;left:7%;animation-delay:.5s"></i>
@@ -513,7 +519,7 @@ const CONFIG = {
   <section id="view-query">
     <header class="hero">
       <div class="invite">歡迎您的蒞臨</div>
-      <div class="title-wrap"><img class="hero-leaf" src="images/leaf.webp" alt="">
+      <div class="title-wrap">
         <h1 class="title"><span class="g">教學年終</span><span class="gold-text">感謝餐會</span></h1>
       </div>
       <svg class="swash" viewBox="0 0 560 60" aria-hidden="true"><use href="#swash"/></svg>
@@ -528,7 +534,7 @@ const CONFIG = {
         <input class="input" id="qName" placeholder="請輸入您的姓名" maxlength="10" inputmode="text" aria-label="姓名">
         <button class="btn btn-gold" type="submit">查詢</button>
       </form>
-      <p class="hint">輸入完整姓名即可查詢座位；查不到請洽入口報到處工作人員。</p>
+      <p class="hint"><span class="nw">輸入完整姓名即可查詢座位；</span><span class="nw">查不到請洽教學部同仁。</span></p>
       <div class="result card" id="qResult" aria-live="polite"></div>
     </div>
     <a class="cta" href="#lucky">
@@ -542,7 +548,7 @@ const CONFIG = {
   <section id="view-lucky" class="hidden">
     <header class="hero">
       <div class="invite">幸運摸彩</div>
-      <div class="title-wrap"><img class="hero-leaf" src="images/leaf.webp" alt=""><img class="title-spk" src="images/sparkle.webp" alt=""><h1 class="star-title"><span class="g">您是今日的</span><span class="gold-text">幸運星嗎？</span></h1></div>
+      <div class="title-wrap"><img class="title-spk" src="images/sparkle.webp" alt=""><h1 class="star-title"><span class="g">您是今日的</span><span class="gold-text">幸運星嗎？</span></h1></div>
       <svg class="swash" viewBox="0 0 560 60" aria-hidden="true"><use href="#swash"/></svg>
       <p class="tagline sm">快登錄您的姓名資料，就有機會把今日大獎帶回家！</p>
     </header>
@@ -653,8 +659,8 @@ const CONFIG = {
 
 <footer>
   <div class="event-line" id="evLine"></div>
-  <div class="contact"><span class="ph" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#phone"/></svg></span><span id="evContact"></span></div>
-  <nav><span><a href="#query">桌號查詢</a>｜<a href="#lucky">抽獎登錄</a></span><span>工作人員：<a href="#checkin">報到</a>｜<a href="#lottery">抽獎</a>｜<a href="#sign">列印標示</a></span></nav>
+  <div class="event-line contact-line" id="evContact"></div>
+  <nav><span><a href="#query">桌號查詢</a>｜<a href="#lucky">抽獎登錄</a></span><span class="staff-only">工作人員：<a href="#checkin">報到</a>｜<a href="#lottery">抽獎</a>｜<a href="#sign">列印標示</a></span></nav>
   <svg class="skyline" viewBox="0 0 900 190" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
     <g stroke="#C9D1D2" stroke-width="1">
       <rect x="180" y="102" width="120" height="80" fill="url(#gBld)"/><rect x="180" y="102" width="120" height="80" fill="url(#pWin)"/>
@@ -891,20 +897,24 @@ function mapSVG(highlight){
    路由
 ========================================================= */
 const VIEWS = ['query', 'lucky', 'sign', 'checkin', 'lottery'];
-const PUBLIC_VIEWS = ['query', 'lucky', 'sign'];
+const PUBLIC_VIEWS = ['query', 'lucky'];
+// 工作人員頁（報到、抽獎、列印標示）只能從 staff.html 進入（網址帶 ?staff）
+const STAFF_MODE = new URLSearchParams(location.search).has('staff');
+document.documentElement.classList.toggle('staff-mode', STAFF_MODE);
 let current = null;
 function route(){
   const v = (location.hash || '#query').slice(1);
-  const view = VIEWS.includes(v) ? v : 'query';
+  let view = VIEWS.includes(v) ? v : 'query';
+  if (!STAFF_MODE && !PUBLIC_VIEWS.includes(view)) view = 'query';
   document.body.className = 'v-' + view;
   [...VIEWS, 'gate'].forEach(x => $('#view-' + x).classList.add('hidden'));
   if (view !== 'checkin') Checkin.stop();
   if (PUBLIC_VIEWS.includes(view)) {
     $('#view-' + view).classList.remove('hidden'); current = view; scrollTo(0, 0);
     if (view === 'lucky') Lucky.start();
-    if (view === 'sign') Sign.start();
     return;
   }
+  if (view === 'sign') { $('#view-sign').classList.remove('hidden'); current = view; Sign.start(); return; }
   if (!store.get('staffKey')) { showGate(view); return; }
   $('#view-' + view).classList.remove('hidden');
   current = view;
@@ -937,17 +947,23 @@ function staffApi(action, params = {}){
 [CONFIG.EVENT.date + (CONFIG.EVENT.time ? '　' + CONFIG.EVENT.time : ''), CONFIG.EVENT.venue.split('｜').join(' ')].forEach(t => {
   const sp = document.createElement('span'); sp.textContent = t; $('#evLine').appendChild(sp);
 });
-$('#evContact').textContent = CONFIG.EVENT.contact;
+// 聯絡人：「（分機 …）」拆成第二段，與時間地點同樣式
+CONFIG.EVENT.contact.replace(/）$/, '').split('（').forEach(t => {
+  const sp = document.createElement('span'); sp.textContent = t.trim(); $('#evContact').appendChild(sp);
+});
 if (!CONFIG.GAS_URL) { const d = document.createElement('div'); d.className = 'demo-flag'; d.textContent = '示範模式（假資料）'; document.body.appendChild(d); }
 
 function showSeat(r){
   const long = r.table === '主桌' || r.table.length > 2;
   $('#qResult').innerHTML = `
     <div class="hello"><b>${esc(r.name)}</b>　您好，您的座位在</div>
+    <div class="seat-grid"><div class="seat-side">
     <div class="seat-card"><div class="in">${r.table === '主桌' ? '' : '<span class="u">第</span>'}<span class="n${long ? ' long' : ''}">${esc(r.table === '主桌' ? '主桌' : r.table)}</span>${r.table === '主桌' ? '' : '<span class="u">桌</span>'}</div><span class="cap">您的座位</span></div>
     ${r.unit ? `<div class="unit">${esc(r.unit)}</div>` : ''}
+    </div><div class="map-side">
     <div class="map">${mapSVG(r.table)}</div>
-    <div class="legend"><span><i style="background:#B8892F"></i>您的座位</span><span><i style="background:#FFF4D6;border:1px solid #8A6520"></i>主桌</span><span>舞台在上方・入口在下方</span></div>`;
+    <div class="legend"><span><i style="background:#B8892F"></i>您的座位</span><span><i style="background:#FFF4D6;border:1px solid #8A6520"></i>主桌</span><span>舞台在上方・入口在下方</span></div>
+    </div></div>`;
   $('#qResult').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 $('#qForm').addEventListener('submit', async e => {
@@ -958,7 +974,7 @@ $('#qForm').addEventListener('submit', async e => {
   box.innerHTML = '<p class="hint">查詢中…</p>';
   try {
     const { results } = await api('find', { q });
-    if (!results.length) { box.innerHTML = `<p class="err">查無「${esc(q)}」的座位資料</p><p class="hint">請確認姓名是否正確，或洽入口報到處工作人員協助。</p>`; return; }
+    if (!results.length) { box.innerHTML = `<p class="err">查無「${esc(q)}」的座位資料</p><p class="hint"><span class="nw">請確認姓名是否正確，</span><span class="nw">或洽教學部同仁協助。</span></p>`; return; }
     if (results.length === 1) { showSeat(results[0]); return; }
     box.innerHTML = '<p class="hint">找到多位，請點選您的姓名：</p><div class="pick">' +
       results.map((r, i) => `<button data-i="${i}"><span>${esc(r.name)}　<small>${esc(r.unit)}</small></span><small>›</small></button>`).join('') + '</div>';
@@ -1302,7 +1318,7 @@ const Lucky = (() => {
     del(){ try { localStorage.removeItem('dinnerLucky'); } catch(e){} },
   };
   const box = () => $('#lkBody');
-  const RULE = '<div class="rule">★ 抽獎時須<b>本人在場</b>才可領獎，唱名未到視同放棄，將現場重抽。</div>';
+  const RULE = '<div class="rule">★ <span class="nw">抽獎時須<b>本人在場</b>才可領獎，</span><span class="nw">唱名未到視同放棄，</span><span class="nw">將現場重抽。</span></div>';
   function form(){
     box().innerHTML = `
       <form class="form" id="lkForm" autocomplete="off" novalidate>
@@ -1421,7 +1437,7 @@ const Lucky = (() => {
 ========================================================= */
 const Sign = (() => {
   let made = false;
-  const url = () => (CONFIG.LUCKY_URL || (location.href.split('#')[0] + '#lucky'));
+  const url = () => (CONFIG.LUCKY_URL || (location.href.split(/[?#]/)[0] + '#lucky'));
   function qrSVG(text){
     const q = qrcode(0, 'M'); q.addData(text); q.make();
     const n = q.getModuleCount(); let d = '';
