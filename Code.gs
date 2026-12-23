@@ -108,9 +108,14 @@ function upgrade() {
   Logger.log('「獎項」欄位：' + head.join('、'));
 }
 
+// 工作人員密碼請到「專案設定 → 指令碼屬性」把 STAFF_KEY 改成 8 碼以上、不好猜的密碼
+// （不要寫在程式碼裡，程式碼放在 GitHub 上別人看得到）。
 function requireKey_(p) {
   const key = PropertiesService.getScriptProperties().getProperty('STAFF_KEY') || DEFAULT_KEY;
-  if (String(p.key || '') !== String(key)) throw new Error('密碼錯誤');
+  if (String(p.key || '') !== String(key)) {
+    Utilities.sleep(2000);   // 密碼錯誤時延遲回應，讓人無法快速一直猜
+    throw new Error('密碼錯誤');
+  }
 }
 
 function withLock_(fn) {
@@ -212,12 +217,12 @@ function regStatus_() {
   const now = new Date();
   let open, msg = '';
   if (mode === 'open') open = true;
-  else if (mode === 'closed') { open = false; msg = '抽獎登錄已截止，感謝您的參與！'; }
+  else if (mode === 'closed') { open = false; msg = '摸彩登錄已截止，感謝您的參與！'; }
   else {
     const s = parseTime_(REG_START), e = parseTime_(REG_END);
     open = now >= s && now <= e;
-    if (now < s) msg = '抽獎登錄將於 ' + REG_START.slice(5) + ' 開放，敬請期待！';
-    if (now > e) msg = '抽獎登錄已截止，感謝您的參與！';
+    if (now < s) msg = '摸彩登錄將於 ' + REG_START.slice(5) + ' 開放，敬請期待！';
+    if (now > e) msg = '摸彩登錄已截止，感謝您的參與！';
   }
   return { ok: true, open, mode, msg, start: REG_START, end: REG_END };
 }
@@ -441,12 +446,12 @@ function drawInner_(prizeName, n, type) {
   if (!prize) throw new Error('找不到獎項：' + prizeName);
   if (prize.left <= 0) throw new Error(prizeName + ' 名額已抽完');
   n = Math.min(Math.max(1, n || 1), prize.left);
-  if (!s.pool.length) throw new Error('目前沒有可抽獎的人（須已登錄抽獎且未中過獎）');
+  if (!s.pool.length) throw new Error('目前沒有可抽獎的人（須已完成摸彩登錄且未中過獎）');
 
   const picks = pickWinners_(prize, s.pool, n, only);
   if (!picks.length) {
     throw new Error(only ? prizeName + '：' + TYPES[only] + '已無可抽名額或可抽人選（其餘名額保留給另一身分別）'
-                         : '目前沒有可抽獎的人（須已登錄抽獎且未中過獎）');
+                         : '目前沒有可抽獎的人（須已完成摸彩登錄且未中過獎）');
   }
   const t = table_('中獎紀錄');
   const stamp = now_();
