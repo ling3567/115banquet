@@ -12,6 +12,13 @@
  *
  * 抽獎資格：必須「抽獎登錄」過（與會者用手機自行登錄，或報到處代為登錄），
  *           「可抽獎」不是 N，而且還沒中過獎（含未到重抽）。
+ *
+ * 身分別名額（選用）：「獎項」工作表可加「院內同仁名額」「標準化病人名額」兩欄
+ *   （執行一次 upgrade() 會自動補上欄位）。填了就是該身分別的「保障名額」：
+ *   例：普獎 名額 10、院內同仁名額 8、標準化病人名額 2 → 一定是 8 位同仁＋2 位 SP。
+ *   只填一欄（如 SP 2）→ 至少 2 位 SP，其餘名額大家一起抽。兩欄都空白＝不分身分。
+ *   某身分別登錄人數不足時，空出的名額由另一身分別遞補，不會卡住。
+ * 抽獎頁可再選「本輪抽：全部／院內同仁／標準化病人」，在名額允許範圍內只抽該身分。
  */
 
 const SHEET_ID = '';            // 留空＝使用綁定的試算表；若為獨立專案請填試算表 ID
@@ -21,6 +28,10 @@ const DEFAULT_KEY = '1229';     // 工作人員密碼（報到、抽獎頁使用
 // 抽獎登錄開放時間（「自動」模式時使用）；抽獎頁可手動改成「開放」或「截止」
 const REG_START = '2026/12/23 17:00';
 const REG_END   = '2026/12/29 22:00';
+
+const TYPES = { staff: '院內同仁', sp: '標準化病人' };
+const TYPE_KEYS = ['staff', 'sp'];
+const QUOTA_COLS = { staff: '院內同仁名額', sp: '標準化病人名額' };   // 「獎項」選用欄位
 
 const HEADERS = {
   '名單':     ['編號', '人事號', '桌號', '分桌', '姓名', '職稱', '單位', '葷素', '可抽獎', '報到時間', '抽獎登錄', '備註'],
@@ -57,7 +68,7 @@ function route_(p) {
     case 'staffreg':  requireKey_(p); return withLock_(() => markRegistered_(p.id, true));
     case 'setreg':    requireKey_(p); return setRegMode_(p.mode);
     case 'lottery':   requireKey_(p); return lottery_();
-    case 'draw':      requireKey_(p); return withLock_(() => drawInner_(p.prize, Number(p.n || 1)));
+    case 'draw':      requireKey_(p); return withLock_(() => drawInner_(p.prize, Number(p.n || 1), p.type));
     case 'confirm':   requireKey_(p); return withLock_(() => setWinnerStatus_(p.wid, '已領獎'));
     case 'redraw':    requireKey_(p); return withLock_(() => redrawInner_(p.wid));
     default:          return { ok: false, error: 'unknown action' };
@@ -79,7 +90,22 @@ function setup() {
   const props = PropertiesService.getScriptProperties();
   props.setProperty('STAFF_KEY', DEFAULT_KEY);
   if (!props.getProperty('REG_MODE')) props.setProperty('REG_MODE', 'auto');
+  upgrade();
   Logger.log('完成：工作表已就緒，工作人員密碼＝' + DEFAULT_KEY);
+}
+
+// 在「獎項」工作表補上身分別名額欄位（已存在就略過；不動其他資料）
+function upgrade() {
+  const sh = ss_().getSheetByName('獎項');
+  if (!sh || sh.getLastRow() === 0) return;
+  const head = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(h => String(h).trim());
+  TYPE_KEYS.forEach(k => {
+    if (head.indexOf(QUOTA_COLS[k]) < 0) {
+      head.push(QUOTA_COLS[k]);
+      sh.getRange(1, head.length).setValue(QUOTA_COLS[k]).setFontWeight('bold');
+    }
+  });
+  Logger.log('「獎項」欄位：' + head.join('、'));
 }
 
 function requireKey_(p) {
@@ -131,9 +157,12 @@ function setCell_(t, i, header, value) {
   t.rows[i][t.col[header]] = value;
 }
 
+function typeOf_(table) { return str_(table) === 'SP' ? 'sp' : 'staff'; }
+
 function person_(t, r) {
   const c = t.col;
   return {
+    type: typeOf_(r[c['桌號']]),
     id: str_(r[c['編號']]),
     pid: str_(r[c['人事號']]),
     table: str_(r[c['桌號']]),
@@ -312,6 +341,7 @@ function walkin_(p) {
 
 function prizes_() {
   const t = table_('獎項');
+  const quotaOf = (r, k) => (QUOTA_COLS[k] in t.col) ? Math.max(0, Number(r[t.col[QUOTA_COLS[k]]]) || 0) : 0;
   return t.rows
     .filter(r => str_(r[t.col['獎項']]))
     .map(r => ({
@@ -320,6 +350,7 @@ function prizes_() {
       item: str_(r[t.col['獎品']]),
       quota: Number(r[t.col['名額']]) || 0,
       sponsor: str_(r[t.col['提供者']]),
+      quotaBy: { staff: quotaOf(r, 'staff'), sp: quotaOf(r, 'sp') },
     }))
     .sort((a, b) => a.order - b.order);
 }
@@ -335,6 +366,7 @@ function winners_() {
     name: str_(r[c['姓名']]),
     unit: str_(r[c['單位']]),
     table: str_(r[c['桌號']]),
+    type: typeOf_(r[c['桌號']]),
     status: str_(r[c['狀態']]),
   }));
 }
@@ -345,11 +377,46 @@ function lotteryState_() {
   const used = {};
   winners.forEach(w => { used[w.id] = true; });   // 抽中過（含未到）就不再抽
   const pool = people.filter(p => p.reg && p.eligible && !used[p.id]);
+  const poolBy = { staff: pool.filter(p => p.type === 'staff').length, sp: pool.filter(p => p.type === 'sp').length };
   const prizes = prizes_().map(pr => {
-    const drawn = winners.filter(w => w.prize === pr.name && w.status !== '未到重抽').length;
-    return Object.assign(pr, { drawn, left: Math.max(0, pr.quota - drawn) });
+    const won = winners.filter(w => w.prize === pr.name && w.status !== '未到重抽');
+    const drawnBy = { staff: won.filter(w => w.type === 'staff').length, sp: won.filter(w => w.type === 'sp').length };
+    const out = Object.assign(pr, { drawn: won.length, drawnBy, left: Math.max(0, pr.quota - won.length) });
+    // 目前最多還能抽幾位（全部／只抽某身分）
+    out.availBy = { all: countAvail_(out, poolBy, ''), staff: countAvail_(out, poolBy, 'staff'), sp: countAvail_(out, poolBy, 'sp') };
+    if (pr.quotaBy.staff + pr.quotaBy.sp > pr.quota) out.warn = '身分別名額合計超過總名額，請檢查「獎項」工作表';
+    return out;
   });
-  return { pool, prizes, winners, registered: people.filter(p => p.reg).length };
+  return { pool, poolBy, prizes, winners, registered: people.filter(p => p.reg).length };
+}
+
+/*
+ * 依身分別保障名額抽出 n 位（only＝'staff'／'sp'／'' 全部）。
+ * 每次抽一位：先算各身分「目前還能抽」的上限（＝剩餘名額 − 另一身分尚未抽滿、且有人可遞補的保障名額），
+ * 再從所有符合的人當中平均隨機抽出，所以每個人的機會相同。
+ */
+function pickWinners_(prize, pool, n, only) {
+  const drawn = { staff: prize.drawnBy.staff, sp: prize.drawnBy.sp };
+  const rest = { staff: pool.filter(p => p.type === 'staff'), sp: pool.filter(p => p.type === 'sp') };
+  let left = prize.left;
+  const picks = [];
+  const cap = k => left - TYPE_KEYS.filter(u => u !== k)
+    .reduce((s, u) => s + Math.min(Math.max(0, prize.quotaBy[u] - drawn[u]), rest[u].length), 0);
+  while (picks.length < n && left > 0) {
+    const ok = TYPE_KEYS.filter(k => (!only || k === only) && rest[k].length && cap(k) > 0);
+    if (!ok.length) break;
+    const cand = ok.reduce((a, k) => a.concat(rest[k]), []);
+    const p = cand[Math.floor(Math.random() * cand.length)];
+    rest[p.type].splice(rest[p.type].indexOf(p), 1);
+    drawn[p.type]++; left--; picks.push(p);
+  }
+  return picks;
+}
+
+function countAvail_(prize, poolBy, only) {
+  const fake = [];
+  TYPE_KEYS.forEach(k => { for (let i = 0; i < poolBy[k]; i++) fake.push({ type: k }); });
+  return pickWinners_(prize, fake, prize.left, only).length;
 }
 
 function lottery_() {
@@ -359,26 +426,28 @@ function lottery_() {
     prizes: s.prizes,
     winners: s.winners,
     poolNames: s.pool.map(p => p.name),
+    poolNamesBy: { staff: s.pool.filter(p => p.type === 'staff').map(p => p.name), sp: s.pool.filter(p => p.type === 'sp').map(p => p.name) },
     poolCount: s.pool.length,
+    poolBy: s.poolBy,
     registered: s.registered,
     reg: regStatus_(),
   };
 }
 
-function drawInner_(prizeName, n) {
+function drawInner_(prizeName, n, type) {
+  const only = TYPES[type] ? type : '';                 // 'all' 或空白＝不限身分
   const s = lotteryState_();
   const prize = s.prizes.find(p => p.name === prizeName);
   if (!prize) throw new Error('找不到獎項：' + prizeName);
   if (prize.left <= 0) throw new Error(prizeName + ' 名額已抽完');
-  n = Math.min(Math.max(1, n || 1), prize.left, s.pool.length);
-  if (n <= 0) throw new Error('目前沒有可抽獎的人（須已登錄抽獎且未中過獎）');
+  n = Math.min(Math.max(1, n || 1), prize.left);
+  if (!s.pool.length) throw new Error('目前沒有可抽獎的人（須已登錄抽獎且未中過獎）');
 
-  const pool = s.pool.slice();
-  for (let i = pool.length - 1; i > 0; i--) {          // Fisher–Yates
-    const j = Math.floor(Math.random() * (i + 1));
-    const tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
+  const picks = pickWinners_(prize, s.pool, n, only);
+  if (!picks.length) {
+    throw new Error(only ? prizeName + '：' + TYPES[only] + '已無可抽名額或可抽人選（其餘名額保留給另一身分別）'
+                         : '目前沒有可抽獎的人（須已登錄抽獎且未中過獎）');
   }
-  const picks = pool.slice(0, n);
   const t = table_('中獎紀錄');
   const stamp = now_();
   const ids = [];
@@ -407,10 +476,12 @@ function setWinnerStatus_(wid, status) {
   const i = t.rows.findIndex(r => str_(r[t.col['ID']]) === str_(wid));
   if (i < 0) throw new Error('找不到中獎紀錄');
   t.sh.getRange(i + 2, t.col['狀態'] + 1).setValue(status);
-  return { ok: true, prize: str_(t.rows[i][t.col['獎項']]) };
+  return { ok: true, prize: str_(t.rows[i][t.col['獎項']]), type: typeOf_(t.rows[i][t.col['桌號']]) };
 }
 
+// 未到重抽：優先從同一身分別遞補；該身分已無人可抽時，改由不限身分遞補
 function redrawInner_(wid) {
   const r = setWinnerStatus_(wid, '未到重抽');
-  return drawInner_(r.prize, 1);
+  try { return drawInner_(r.prize, 1, r.type); }
+  catch (err) { return drawInner_(r.prize, 1, ''); }
 }
