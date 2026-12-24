@@ -199,6 +199,42 @@ body.v-checkin .skyline{display:none}
 .bar{height:8px;border-radius:4px;background:var(--cream-2);overflow:hidden;margin-top:6px}
 .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--green-3));transition:width .4s}
 .toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+/* 座位引導：搜尋為主 */
+.ck-find{position:sticky;top:0;z-index:6;margin:0 -4px 12px;padding:8px 4px 6px;background:linear-gradient(180deg,var(--cream) 80%,rgba(251,246,234,0))}
+.ck-search{position:relative;display:flex;align-items:center;background:#fff;border:2px solid var(--green);border-radius:999px;box-shadow:0 6px 18px rgba(16,68,48,.12);padding:0 8px 0 18px}
+.ck-search svg{width:24px;height:24px;color:var(--green);flex:0 0 auto}
+.ck-search .input{border:0;box-shadow:none;background:none;font-size:clamp(19px,5vw,22px);padding:15px 10px;flex:1;min-width:0}
+.ck-search .input:focus{box-shadow:none}
+.ck-search .input::-webkit-search-cancel-button{display:none}
+#ckClear{border:0;background:#EEE7D6;color:var(--brown);width:34px;height:34px;border-radius:50%;font-size:20px;line-height:1;cursor:pointer;flex:0 0 auto}
+.ck-search:not(.has) #ckClear{visibility:hidden}
+.ck-count{font-size:15px;color:var(--muted);margin:8px 6px 0}
+.ck-more{margin-bottom:12px}
+.ck-more summary{cursor:pointer;font-weight:700;color:var(--green)}
+.ck-more summary span{font-weight:500;color:var(--muted);margin-left:6px;font-size:14px}
+.ck-more .stats{margin-top:12px}
+.ck-sub{font-size:14px;color:var(--muted);margin:4px 0 0}
+.ck-more .toolbar{margin:12px 0 0}
+.row{cursor:pointer}
+.row:hover{border-color:var(--gold)}
+.row .tno{width:60px;height:60px;font-size:24px}
+.row mark{background:#FFE7A3;color:inherit;border-radius:3px;padding:0 1px}
+.row .see{font-size:13px;color:var(--gold-d);font-weight:700;white-space:nowrap}
+html.no-lottery .acts-col{min-width:0;align-items:flex-end;justify-content:center}
+html.no-lottery .acts-col .ck-btn{padding:6px 16px;font-size:14px}
+.row .see{font-size:14px}
+.row .tno.main{font-size:17px!important;letter-spacing:0}
+/* 座位卡（點來賓後顯示） */
+.seat-modal{place-items:end center;padding:0}
+.seat-modal .card{width:min(680px,100%);max-height:94vh;overflow:auto;border-radius:24px 24px 0 0;padding:20px clamp(14px,4vw,26px) 18px;position:relative;animation:up .25s ease-out}
+@media (min-width:721px){ .seat-modal{place-items:center;padding:16px} .seat-modal .card{border-radius:24px} }
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.seat-modal .x{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:50%;border:0;background:#EEE7D6;color:var(--brown);font-size:24px;cursor:pointer}
+.seat-modal .seat-card{width:min(220px,62%)}
+.seat-modal .map{margin-top:10px}
+.seat-modal .acts{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:14px}
+.seat-modal .acts .btn{font-size:17px;padding:12px 22px}
+.seat-modal .ck-state{color:var(--green-3);font-weight:700}
 .toolbar .input{font-size:19px}
 .seg{display:inline-flex;background:#fff;border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
 .seg button{border:0;background:none;padding:10px 14px;cursor:pointer;color:var(--muted);font-weight:700}
@@ -230,8 +266,10 @@ select.input{flex:0 0 auto;font-size:16px;padding:10px 12px}
 .stat.hl{background:linear-gradient(180deg,#FFF7DF,#FFEFC4);border-color:var(--gold-l)}
 .stat.hl .v{color:var(--gold-d)}
 @media (max-width:560px){
-  .row{grid-template-columns:52px 1fr}
-  .acts-col{grid-column:1/-1;flex-direction:row;align-items:center;min-width:0}
+  html:not(.no-lottery) .row{grid-template-columns:52px 1fr}
+  html:not(.no-lottery) .acts-col{grid-column:1/-1;flex-direction:row;align-items:center;min-width:0}
+  html.no-lottery .acts-col{min-width:0}
+  .row .tno{width:52px;height:52px;font-size:21px}
   .acts-col .reg-btn,.acts-col .reg-ok,.acts-col .reg-na{flex:1}
   .acts-col .ck-btn{align-self:center;padding:8px 16px}
   .acts-col .done-at{flex:0 0 auto}
@@ -658,30 +696,38 @@ document.documentElement.classList.toggle('no-lottery', !CONFIG.LOTTERY);
   <!-- ============ 報到 ============ -->
   <section id="view-checkin" class="hidden">
     <div class="ck-head">
-      <h1><b id="ckTitle">摸彩登錄協助</b><span>教學年終感謝餐會</span></h1>
+      <h1><b id="ckTitle">座位引導</b><span>教學年終感謝餐會</span></h1>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <button class="btn btn-gold btn-sm" id="ckWalkin">＋ 臨時出席</button>
         <button class="btn btn-ghost btn-sm" id="ckSync">↻ 同步</button>
       </div>
     </div>
-    <div class="stats">
-      <div class="stat hl lottery-only"><div class="k">已摸彩登錄</div><div class="v" id="sReg">0</div></div>
-      <div class="stat"><div class="k">已報到</div><div class="v" id="sDone">0 <small>/ 0</small></div><div class="bar"><i id="sBar" style="width:0"></i></div></div>
-      <div class="stat"><div class="k">未報到</div><div class="v" id="sLeft">0</div></div>
-      <div class="stat"><div class="k">素食（已到 / 全部）</div><div class="v" id="sVeg">0 <small>/ 0</small></div></div>
-      <div class="stat"><div class="k">最後同步</div><div class="v" style="font-size:20px" id="sTime">—</div></div>
-    </div>
-    <details class="box card" id="tblBox">
-      <summary>各桌報到情形</summary>
-      <div class="tables" id="tblChips"></div>
-    </details>
-    <div class="toolbar">
-      <input class="input" id="ckSearch" placeholder="搜尋姓名、單位或桌號" autocomplete="off" style="flex:1 1 260px">
-      <div class="seg" id="ckSeg">
-        <button data-f="all" class="on">全部</button><button data-f="todo">未報到</button><button data-f="done">已報到</button>
+    <div class="ck-find">
+      <div class="ck-search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+        <input class="input" id="ckSearch" type="search" placeholder="輸入姓名任一字、單位或桌號" autocomplete="off" enterkeyhint="search" aria-label="查詢來賓座位">
+        <button type="button" id="ckClear" aria-label="清除">×</button>
       </div>
-      <select class="input" id="ckTable"><option value="">所有桌</option></select>
+      <div class="ck-count" id="ckCount"></div>
     </div>
+    <details class="box card ck-more" id="ckMore">
+      <summary>報到統計・各桌情形・篩選 <span id="ckSum"></span></summary>
+      <div class="stats">
+        <div class="stat hl lottery-only"><div class="k">已摸彩登錄</div><div class="v" id="sReg">0</div></div>
+        <div class="stat"><div class="k">已報到</div><div class="v" id="sDone">0 <small>/ 0</small></div><div class="bar"><i id="sBar" style="width:0"></i></div></div>
+        <div class="stat"><div class="k">未報到</div><div class="v" id="sLeft">0</div></div>
+        <div class="stat"><div class="k">素食（已到 / 全部）</div><div class="v" id="sVeg">0 <small>/ 0</small></div></div>
+        <div class="stat"><div class="k">最後同步</div><div class="v" style="font-size:20px" id="sTime">—</div></div>
+      </div>
+      <div class="ck-sub">各桌報到情形（點選可只看該桌）</div>
+      <div class="tables" id="tblChips"></div>
+      <div class="toolbar">
+        <div class="seg" id="ckSeg">
+          <button data-f="all" class="on">全部</button><button data-f="todo">未報到</button><button data-f="done">已報到</button>
+        </div>
+        <select class="input" id="ckTable"><option value="">所有桌</option></select>
+      </div>
+    </details>
     <div class="list" id="ckList"></div>
   </section>
 
@@ -745,7 +791,7 @@ document.documentElement.classList.toggle('no-lottery', !CONFIG.LOTTERY);
 <footer>
   <div class="event-line" id="evLine"></div>
   <div class="event-line contact-line" id="evContact"></div>
-  <nav><span class="lottery-only"><a href="#query">桌號查詢</a>｜<a href="#lucky">摸彩登錄</a></span><span class="staff-only lottery-only">工作人員：<a href="#checkin">協助登錄・報到</a>｜<a href="#lottery">抽獎</a>｜<a href="#sign">列印標示</a></span><span class="staff-only no-lottery-only">工作人員：<a href="#query">桌號查詢</a>｜<a href="#checkin">報到</a></span></nav>
+  <nav><span class="lottery-only"><a href="#query">桌號查詢</a>｜<a href="#lucky">摸彩登錄</a></span><span class="staff-only lottery-only">工作人員：<a href="#checkin">座位引導・協助登錄</a>｜<a href="#lottery">抽獎</a>｜<a href="#sign">列印標示</a></span><span class="staff-only no-lottery-only">工作人員：<a href="#checkin">座位引導</a></span></nav>
   <svg class="skyline" viewBox="55 0 900 190" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
     <g stroke="#C9D1D2" stroke-width="1">
       <rect x="180" y="102" width="120" height="80" fill="url(#gBld)"/><rect x="180" y="102" width="120" height="80" fill="url(#pWin)"/>
@@ -983,7 +1029,7 @@ function mapSVG(highlight){
 ========================================================= */
 const VIEWS = ['query', 'lucky', 'sign', 'checkin', 'lottery'];
 const PUBLIC_VIEWS = ['query', 'lucky'];
-$('#ckTitle').textContent = CONFIG.LOTTERY ? '摸彩登錄協助' : '報到系統';
+$('#ckTitle').textContent = CONFIG.LOTTERY ? '座位引導・摸彩登錄協助' : '座位引導';
 // 工作人員頁（報到、抽獎、列印標示）只能從 staff.html 進入（網址帶 ?staff）
 const STAFF_MODE = new URLSearchParams(location.search).has('staff');
 document.documentElement.classList.toggle('staff-mode', STAFF_MODE);
@@ -1010,7 +1056,7 @@ function route(){
 }
 function showGate(view){
   $('#view-gate').classList.remove('hidden');
-  $('#gateTitle').textContent = view === 'lottery' ? '抽獎系統登入' : CONFIG.LOTTERY ? '摸彩登錄協助・登入' : '報到系統登入';
+  $('#gateTitle').textContent = view === 'lottery' ? '抽獎系統登入' : CONFIG.LOTTERY ? '座位引導・摸彩登錄協助 登入' : '座位引導 登入';
   $('#gateErr').textContent = CONFIG.GAS_URL ? '' : '（示範模式：密碼 1229）';
   setTimeout(() => $('#gateKey').focus(), 50);
 }
@@ -1040,6 +1086,14 @@ CONFIG.EVENT.contact.replace(/）$/, '').split('（').forEach(t => {
 });
 if (!CONFIG.GAS_URL) { const d = document.createElement('div'); d.className = 'demo-flag'; d.textContent = '示範模式（假資料）'; document.body.appendChild(d); }
 
+function seatCardHTML(t){
+  const long = t === '主桌' || t.length > 2;
+  return `<div class="seat-card"><div class="in">${t === '主桌' ? '' : '<span class="u">第</span>'}<span class="n${long ? ' long' : ''}">${esc(t === '主桌' ? '主桌' : t)}</span>${t === '主桌' ? '' : '<span class="u">桌</span>'}</div><span class="cap">座位</span></div>`;
+}
+function mapBlockHTML(t){
+  return `<div class="map">${mapSVG(t)}</div>
+    <div class="legend"><span><i style="background:#B8892F"></i>${t === '主桌' ? '主桌位置' : '座位位置'}</span><span><i style="background:#FFF4D6;border:1px solid #8A6520"></i>主桌</span><span>舞台在上方・入口在下方</span></div>`;
+}
 function showSeat(r){
   const long = r.table === '主桌' || r.table.length > 2;
   $('#qResult').innerHTML = `
@@ -1072,7 +1126,13 @@ $('#qForm').addEventListener('submit', async e => {
    報到
 ========================================================= */
 const Checkin = (() => {
-  let people = [], filter = 'all', timer = null, busy = new Set(), started = false, spReg = 0;
+  let people = [], filter = 'all', timer = null, busy = new Set(), started = false, spReg = 0, hlq = '';
+  // 把查詢字標亮
+  const hl = txt => {
+    txt = String(txt || '');
+    if (!hlq) return esc(txt);
+    return txt.split(hlq).map(esc).join(`<mark>${esc(hlq)}</mark>`);
+  };
   async function load(silent){
     try {
       const r = await staffApi('list');
@@ -1103,6 +1163,7 @@ const Checkin = (() => {
       return `<div class="tchip${d === g.length ? ' full' : ''}" data-t="${esc(t)}"><b>${esc(t === '主桌' ? '主桌' : t + ' 桌')}</b><span>${d} / ${g.length}</span></div>`;
     }).join('');
     $('#tblChips').querySelectorAll('.tchip').forEach(c => c.onclick = () => { $('#ckTable').value = c.dataset.t; render(); });
+    $('#ckSum').textContent = `已報到 ${done} / ${total}`;
     // list
     const q = $('#ckSearch').value.trim().replace(/\s+/g, '');
     const t = $('#ckTable').value;
@@ -1110,23 +1171,53 @@ const Checkin = (() => {
       (filter === 'all' || (filter === 'done' ? p.checkin : !p.checkin)) &&
       (!q || (p.name + p.unit + p.group).replace(/\s+/g, '').includes(q) || p.table === q || p.id.toUpperCase() === q.toUpperCase()));
     list.sort((a, b) => sortTable(a.table, b.table) || a.name.localeCompare(b.name, 'zh-Hant'));
-    $('#ckList').innerHTML = list.length ? list.map(rowHTML).join('') : '<p class="hint" style="text-align:center">沒有符合的名單。現場臨時出席請按「＋ 臨時出席」。</p>';
+    hlq = q;
+    $('.ck-search').classList.toggle('has', !!q);
+    $('#ckCount').textContent = q || t || filter !== 'all' ? `找到 ${list.length} 位${list.length ? '，點選可看座位圖' : ''}` : `共 ${list.length} 位來賓・點選可看座位圖`;
+    $('#ckList').innerHTML = list.length ? list.map(rowHTML).join('') : '<p class="hint" style="text-align:center">沒有符合的名單。請換個字查詢；現場臨時出席請按「＋ 臨時出席」。</p>';
   }
   function rowHTML(p){
     const main = p.table === '主桌';
     return `<div class="row${p.checkin ? ' done' : ''}" data-id="${esc(p.id)}">
       <div class="tno${main ? ' main' : ''}">${esc(main ? '主桌' : p.table)}</div>
-      <div class="who"><div class="nm">${esc(p.name)}<small>${esc(p.title)}</small>${p.diet === '素' ? '<span class="tag veg">素</span>' : ''}${p.note === '現場新增' ? '<span class="tag walk">臨時</span>' : ''}${CONFIG.LOTTERY && p.reg ? '<span class="tag lucky">★ 已登錄</span>' : ''}</div>
-        <div class="un">${esc(p.unit)}${p.group ? '・' + esc(p.group) : ''}</div></div>
+      <div class="who"><div class="nm">${hl(p.name)}<small>${esc(p.title)}</small>${p.diet === '素' ? '<span class="tag veg">素</span>' : ''}${p.note === '現場新增' ? '<span class="tag walk">臨時</span>' : ''}${CONFIG.LOTTERY && p.reg ? '<span class="tag lucky">★ 已登錄</span>' : ''}</div>
+        <div class="un">${hl(p.unit)}${p.group ? '・' + hl(p.group) : ''}</div></div>
       <div class="acts-col">${!CONFIG.LOTTERY ? (p.checkin
-          ? `<div class="done-at big">✓ 已報到 ${esc(String(p.checkin).slice(-8, -3))}<button class="undo" data-act="undo">取消報到</button></div>`
-          : '<button class="btn btn-green reg-btn" data-act="in">報到</button>') + '</div></div>' : `
+          ? `<div class="done-at">✓ 已報到 ${esc(String(p.checkin).slice(-8, -3))}</div>`
+          : '<button class="ck-btn" data-act="in">報到</button>') + '<span class="see">座位圖 ›</span></div></div>' : `
         ${p.reg ? '<div class="reg-ok">★ 已摸彩登錄</div>'
           : p.eligible ? '<button class="btn btn-gold reg-btn" data-act="reg">★ 代為摸彩登錄</button>'
           : '<div class="reg-na">不列入抽獎</div>'}
         ${p.checkin
           ? `<div class="done-at">✓ 已報到 ${esc(String(p.checkin).slice(-8, -3))}<button class="undo" data-act="undo">取消</button></div>`
           : `<button class="ck-btn" data-act="in">報到</button>`}</div></div>`}`;
+  }
+  // 座位卡：桌號＋桌位圖，方便拿手機帶位
+  function seat(id){
+    const p = people.find(x => x.id === id); if (!p) return;
+    const m = document.createElement('div');
+    m.className = 'modal seat-modal';
+    const paint = () => {
+      m.innerHTML = `<div class="card" role="dialog" aria-label="${esc(p.name)} 的座位">
+        <button class="x" data-x aria-label="關閉">×</button>
+        <div class="hello"><div class="who-line"><b>${esc(p.name)}</b>${p.unit ? `<span class="u">${esc(p.unit)}</span>` : ''}${p.diet === '素' ? '<span class="tag veg">素</span>' : ''}</div></div>
+        ${seatCardHTML(p.table)}
+        ${mapBlockHTML(p.table)}
+        <div class="acts">${p.checkin
+          ? `<span class="ck-state">✓ 已報到 ${esc(String(p.checkin).slice(-8, -3))}</span><button class="btn btn-ghost btn-sm" data-undo>取消報到</button>`
+          : '<button class="btn btn-ghost" data-in>報到</button>'}
+          <button class="btn btn-green" data-x>關閉</button></div>
+      </div>`;
+    };
+    paint();
+    m.addEventListener('click', async e => {
+      if (e.target === m || e.target.closest('[data-x]')) { m.remove(); return; }
+      if (e.target.closest('[data-in]')) { m.remove(); toggle(id, true); }
+      if (e.target.closest('[data-undo]') && confirm('確定取消這位的報到？')) { m.remove(); toggle(id, false); }
+    });
+    const esc_ = e => { if (e.key === 'Escape') { m.remove(); removeEventListener('keydown', esc_); } };
+    addEventListener('keydown', esc_);
+    document.body.appendChild(m);
   }
   async function toggle(id, on){
     const p = people.find(x => x.id === id); if (!p) return;
@@ -1183,9 +1274,13 @@ const Checkin = (() => {
     $('#ckSeg').querySelectorAll('button').forEach(b => b.onclick = () => {
       filter = b.dataset.f; $('#ckSeg').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); render();
     });
+    $('#ckSearch').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
+    $('#ckClear').onclick = () => { $('#ckSearch').value = ''; render(); $('#ckSearch').focus(); };
     $('#ckList').addEventListener('click', e => {
-      const btn = e.target.closest('[data-act]'); if (!btn) return;
-      const id = btn.closest('.row').dataset.id;
+      const btn = e.target.closest('[data-act]');
+      const row = e.target.closest('.row'); if (!row) return;
+      if (!btn) { seat(row.dataset.id); return; }
+      const id = row.dataset.id;
       if (btn.dataset.act === 'in') toggle(id, true);
       else if (btn.dataset.act === 'reg') staffReg(id, btn);
       else if (confirm('確定取消這位的報到？')) toggle(id, false);
@@ -1194,7 +1289,7 @@ const Checkin = (() => {
     $('#ckWalkin').onclick = walkin;
   }
   return {
-    start(){ if (!started) { bind(); started = true; } load(false); clearInterval(timer); timer = setInterval(() => load(true), CONFIG.POLL_MS); setTimeout(() => $('#ckSearch').focus(), 100); },
+    start(){ if (!started) { bind(); started = true; } load(false); clearInterval(timer); timer = setInterval(() => load(true), CONFIG.POLL_MS); if (matchMedia('(min-width:721px)').matches) setTimeout(() => $('#ckSearch').focus(), 100); },
     stop(){ clearInterval(timer); timer = null; },
   };
 })();
