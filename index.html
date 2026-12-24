@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>教學年終感謝餐會｜桌號查詢・報到・抽獎</title>
+<title>教學年終感謝餐會｜桌號查詢</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet">
@@ -121,6 +121,8 @@ body.v-lottery .topbar,body.v-sign .topbar{display:none}
 .pill-form .btn{border-radius:999px;font-size:clamp(17px,4.4vw,19px);padding:13px clamp(18px,4vw,30px);letter-spacing:.2em}
 .finder .hint{text-align:center}
 html:not(.staff-mode) .staff-only{display:none!important}
+html.no-lottery .lottery-only,html:not(.no-lottery) .no-lottery-only{display:none!important}
+@media (min-width:721px){ html.no-lottery .stats{grid-template-columns:repeat(4,1fr)} }
 .nw{display:inline-block}
 .cta span .nw{display:inline-block}
 @media (max-width:720px){ .finder .hint .nw{display:block} }
@@ -213,6 +215,7 @@ select.input{flex:0 0 auto;font-size:16px;padding:10px 12px}
 .lk-done .msg b{background:linear-gradient(180deg,#E9C66F,#9C7225);-webkit-background-clip:text;background-clip:text;color:transparent;font-size:1.15em}
 .acts-col{display:flex;flex-direction:column;align-items:stretch;gap:6px;min-width:168px}
 .acts-col .done-at .undo{display:inline;margin:0 0 0 8px}
+.done-at.big{font-size:16px;font-weight:700;text-align:center;padding:10px 0}
 .reg-btn{font-size:17px;padding:12px 18px;border-radius:999px;letter-spacing:.06em;white-space:nowrap}
 .reg-ok{text-align:center;font-weight:700;color:var(--gold-d);background:#FFF4D6;border:1px solid var(--gold-l);border-radius:999px;padding:10px 14px;font-size:15px}
 .reg-na{text-align:center;color:var(--muted);font-size:13px;padding:6px 0}
@@ -515,7 +518,11 @@ const CONFIG = {
   POLL_MS: 20000,      // 報到頁自動同步間隔
   RESERVE_TABLE: '3',  // 現場臨時出席預設桌號
   LUCKY_URL: '',       // 標示上 QR Code 的網址；留空＝自動用目前網址＋#lucky
+  // 摸彩功能開關：false＝不辦摸彩，隱藏首頁摸彩登錄入口與摸彩／抽獎／列印標示頁，
+  // 報到頁改回以「報到」為主。程式全部保留，日後活動改成 true 即可恢復。
+  LOTTERY: false,
 };
+document.documentElement.classList.toggle('no-lottery', !CONFIG.LOTTERY);
 </script>
 
 <!-- 共用圖形（邀請卡元素） -->
@@ -605,7 +612,7 @@ const CONFIG = {
       <p class="hint"><span class="nw">輸入完整姓名即可查詢座位；</span><span class="nw">查不到請洽教學部同仁。</span></p>
       <div class="result card" id="qResult" aria-live="polite"></div>
     </div>
-    <a class="cta" href="#lucky">
+    <a class="cta lottery-only" href="#lucky">
       <svg viewBox="0 0 40 40" aria-hidden="true"><use href="#star4"/></svg>
       <span><b>您是今晚的<em>幸運星</em>嗎？</b><span><span class="nw">完成摸彩登錄，</span><span class="nw">今晚的幸運大獎等您帶回家！</span></span></span>
       <span class="go-arrow" aria-hidden="true">›</span>
@@ -645,14 +652,14 @@ const CONFIG = {
   <!-- ============ 報到 ============ -->
   <section id="view-checkin" class="hidden">
     <div class="ck-head">
-      <h1>摸彩登錄協助<span>教學年終感謝餐會</span></h1>
+      <h1><b id="ckTitle">摸彩登錄協助</b><span>教學年終感謝餐會</span></h1>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <button class="btn btn-gold btn-sm" id="ckWalkin">＋ 臨時出席</button>
         <button class="btn btn-ghost btn-sm" id="ckSync">↻ 同步</button>
       </div>
     </div>
     <div class="stats">
-      <div class="stat hl"><div class="k">已摸彩登錄</div><div class="v" id="sReg">0</div></div>
+      <div class="stat hl lottery-only"><div class="k">已摸彩登錄</div><div class="v" id="sReg">0</div></div>
       <div class="stat"><div class="k">已報到</div><div class="v" id="sDone">0 <small>/ 0</small></div><div class="bar"><i id="sBar" style="width:0"></i></div></div>
       <div class="stat"><div class="k">未報到</div><div class="v" id="sLeft">0</div></div>
       <div class="stat"><div class="k">素食（已到 / 全部）</div><div class="v" id="sVeg">0 <small>/ 0</small></div></div>
@@ -732,7 +739,7 @@ const CONFIG = {
 <footer>
   <div class="event-line" id="evLine"></div>
   <div class="event-line contact-line" id="evContact"></div>
-  <nav><span><a href="#query">桌號查詢</a>｜<a href="#lucky">摸彩登錄</a></span><span class="staff-only">工作人員：<a href="#checkin">協助登錄・報到</a>｜<a href="#lottery">抽獎</a>｜<a href="#sign">列印標示</a></span></nav>
+  <nav><span class="lottery-only"><a href="#query">桌號查詢</a>｜<a href="#lucky">摸彩登錄</a></span><span class="staff-only lottery-only">工作人員：<a href="#checkin">協助登錄・報到</a>｜<a href="#lottery">抽獎</a>｜<a href="#sign">列印標示</a></span><span class="staff-only no-lottery-only">工作人員：<a href="#query">桌號查詢</a>｜<a href="#checkin">報到</a></span></nav>
   <svg class="skyline" viewBox="55 0 900 190" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
     <g stroke="#C9D1D2" stroke-width="1">
       <rect x="180" y="102" width="120" height="80" fill="url(#gBld)"/><rect x="180" y="102" width="120" height="80" fill="url(#pWin)"/>
@@ -970,6 +977,7 @@ function mapSVG(highlight){
 ========================================================= */
 const VIEWS = ['query', 'lucky', 'sign', 'checkin', 'lottery'];
 const PUBLIC_VIEWS = ['query', 'lucky'];
+$('#ckTitle').textContent = CONFIG.LOTTERY ? '摸彩登錄協助' : '報到系統';
 // 工作人員頁（報到、抽獎、列印標示）只能從 staff.html 進入（網址帶 ?staff）
 const STAFF_MODE = new URLSearchParams(location.search).has('staff');
 document.documentElement.classList.toggle('staff-mode', STAFF_MODE);
@@ -978,6 +986,7 @@ function route(){
   const v = (location.hash || '#query').slice(1);
   let view = VIEWS.includes(v) ? v : 'query';
   if (!STAFF_MODE && !PUBLIC_VIEWS.includes(view)) view = 'query';
+  if (!CONFIG.LOTTERY && ['lucky', 'lottery', 'sign'].includes(view)) view = 'query';
   document.body.className = 'v-' + view;
   [...VIEWS, 'gate'].forEach(x => $('#view-' + x).classList.add('hidden'));
   if (view !== 'checkin') Checkin.stop();
@@ -995,7 +1004,7 @@ function route(){
 }
 function showGate(view){
   $('#view-gate').classList.remove('hidden');
-  $('#gateTitle').textContent = view === 'lottery' ? '抽獎系統登入' : '摸彩登錄協助・登入';
+  $('#gateTitle').textContent = view === 'lottery' ? '抽獎系統登入' : CONFIG.LOTTERY ? '摸彩登錄協助・登入' : '報到系統登入';
   $('#gateErr').textContent = CONFIG.GAS_URL ? '' : '（示範模式：密碼 1229）';
   setTimeout(() => $('#gateKey').focus(), 50);
 }
@@ -1102,15 +1111,17 @@ const Checkin = (() => {
     const main = p.table === '主桌';
     return `<div class="row${p.checkin ? ' done' : ''}" data-id="${esc(p.id)}">
       <div class="tno${main ? ' main' : ''}">${esc(main ? '主桌' : p.table)}</div>
-      <div class="who"><div class="nm">${esc(p.name)}<small>${esc(p.title)}</small>${p.diet === '素' ? '<span class="tag veg">素</span>' : ''}${p.note === '現場新增' ? '<span class="tag walk">臨時</span>' : ''}${p.reg ? '<span class="tag lucky">★ 已登錄</span>' : ''}</div>
+      <div class="who"><div class="nm">${esc(p.name)}<small>${esc(p.title)}</small>${p.diet === '素' ? '<span class="tag veg">素</span>' : ''}${p.note === '現場新增' ? '<span class="tag walk">臨時</span>' : ''}${CONFIG.LOTTERY && p.reg ? '<span class="tag lucky">★ 已登錄</span>' : ''}</div>
         <div class="un">${esc(p.unit)}${p.group ? '・' + esc(p.group) : ''}</div></div>
-      <div class="acts-col">
+      <div class="acts-col">${!CONFIG.LOTTERY ? (p.checkin
+          ? `<div class="done-at big">✓ 已報到 ${esc(String(p.checkin).slice(-8, -3))}<button class="undo" data-act="undo">取消報到</button></div>`
+          : '<button class="btn btn-green reg-btn" data-act="in">報到</button>') + '</div></div>' : `
         ${p.reg ? '<div class="reg-ok">★ 已摸彩登錄</div>'
           : p.eligible ? '<button class="btn btn-gold reg-btn" data-act="reg">★ 代為摸彩登錄</button>'
           : '<div class="reg-na">不列入抽獎</div>'}
         ${p.checkin
           ? `<div class="done-at">✓ 已報到 ${esc(String(p.checkin).slice(-8, -3))}<button class="undo" data-act="undo">取消</button></div>`
-          : `<button class="ck-btn" data-act="in">報到</button>`}</div></div>`;
+          : `<button class="ck-btn" data-act="in">報到</button>`}</div></div>`}`;
   }
   async function toggle(id, on){
     const p = people.find(x => x.id === id); if (!p) return;
@@ -1145,7 +1156,7 @@ const Checkin = (() => {
     m.className = 'modal';
     m.innerHTML = `<div class="card"><h2>臨時出席登記</h2>
       <form class="form"><label>姓名<input class="input" name="name" required maxlength="10"></label>
-      <label>人事號（院內同仁；可讓他自行摸彩登錄）<input class="input" name="pid" maxlength="10" autocapitalize="characters"></label>
+      <label>人事號（院內同仁${CONFIG.LOTTERY ? '；可讓他自行摸彩登錄' : ''}）<input class="input" name="pid" maxlength="10" autocapitalize="characters"></label>
       <label>單位<input class="input" name="unit" maxlength="30"></label>
       <label>桌號<input class="input" name="table" value="${esc(CONFIG.RESERVE_TABLE)}" maxlength="4"></label>
       <label>葷素<select class="input" name="diet"><option>葷</option><option>素</option></select></label>
