@@ -237,6 +237,7 @@ html.no-lottery .acts-col .ck-btn{padding:6px 16px;font-size:14px}
 @keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 .seat-modal .x{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:50%;border:0;background:#EEE7D6;color:var(--brown);font-size:24px;cursor:pointer}
 .seat-modal .seat-card{width:min(220px,62%)}
+.seat-modal .hello{padding:0 44px}
 .seat-modal .map{margin-top:10px}
 .seat-modal .acts{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:14px}
 .seat-modal .acts .btn{font-size:17px;padding:12px 22px}
@@ -870,7 +871,7 @@ const Mock = (() => {
     for (let i = 0; i < n; i++, k++) {
       const reg = t !== '主桌' && k % 10 < 6;
       people.push({ id: 'A' + String(k + 1).padStart(3,'0'), pid: String(830000 + k * 37), table: t, group: g,
-        name: SUR[(k * 7) % SUR.length] + GIV[(k * 11) % GIV.length], title: '', unit: UNITS[t],
+        name: SUR[(k * 7) % SUR.length] + GIV[(k * 11) % GIV.length], title: t === '主桌' ? ['副院長','主任','院長'][k % 3] : ['主任','組長','專員','技術員','護理師','醫師'][k % 6], unit: UNITS[t],
         diet: k % 37 === 5 ? '素' : '葷', eligible: t !== '主桌', checkin: (k % 10 < 7) ? '2026/12/29 17:4' + (k % 10) + ':00' : '',
         reg: reg ? '2026/12/29 18:1' + (k % 10) + ':00' : '', note: '' });
     }
@@ -1175,7 +1176,7 @@ const Checkin = (() => {
     const t = $('#ckTable').value;
     let list = people.filter(p => (!t || p.table === t) &&
       (filter === 'all' || (filter === 'done' ? p.checkin : !p.checkin)) &&
-      (!q || (p.name + p.unit).replace(/\s+/g, '').includes(q) || p.table === q || p.id.toUpperCase() === q.toUpperCase()));
+      (!q || (p.name + p.unit + p.title).replace(/\s+/g, '').includes(q) || p.table === q || p.id.toUpperCase() === q.toUpperCase()));
     list.sort((a, b) => sortTable(a.table, b.table) || a.name.localeCompare(b.name, 'zh-Hant'));
     hlq = q;
     $('.ck-search').classList.toggle('has', !!q);
@@ -1188,8 +1189,8 @@ const Checkin = (() => {
     const main = p.table === '主桌';
     return `<div class="row${p.checkin ? ' done' : ''}" data-id="${esc(p.id)}">
       <div class="tno${main ? ' main' : ''}">${esc(main ? '主桌' : p.table)}</div>
-      <div class="who"><div class="nm">${hl(p.name)}<small>${esc(p.title)}</small>${p.diet === '素' ? '<span class="tag veg">素</span>' : ''}${p.note === '現場新增' ? '<span class="tag walk">臨時</span>' : ''}${CONFIG.LOTTERY && p.reg ? '<span class="tag lucky">★ 已登錄</span>' : ''}</div>
-        <div class="un">${hl(p.unit)}</div></div>
+      <div class="who"><div class="nm">${hl(p.name)}${p.diet === '素' ? '<span class="tag veg">素</span>' : ''}${p.note === '現場新增' ? '<span class="tag walk">臨時</span>' : ''}${CONFIG.LOTTERY && p.reg ? '<span class="tag lucky">★ 已登錄</span>' : ''}</div>
+        <div class="un">${hl(p.unit)}${p.title ? '・' + hl(p.title) : ''}</div></div>
       <div class="acts-col">${!CONFIG.LOTTERY ? (p.checkin
           ? `<div class="done-at">✓ 已報到 ${esc(String(p.checkin).slice(-8, -3))}</div>`
           : '<button class="ck-btn" data-act="in">報到</button>') + '<span class="see">座位圖 ›</span></div></div>' : `
@@ -1208,7 +1209,7 @@ const Checkin = (() => {
     const paint = () => {
       m.innerHTML = `<div class="card" role="dialog" aria-label="${esc(p.name)} 的座位">
         <button class="x" data-x aria-label="關閉">×</button>
-        <div class="hello"><div class="who-line"><b>${esc(p.name)}</b>${p.unit ? `<span class="u">${esc(p.unit)}</span>` : ''}${p.diet === '素' ? '<span class="tag veg">素</span>' : ''}</div></div>
+        <div class="hello"><div class="who-line"><b>${esc(p.name)}</b>${p.unit || p.title ? `<span class="u">${esc([p.unit, p.title].filter(Boolean).join('・'))}</span>` : ''}${p.diet === '素' ? '<span class="tag veg">素</span>' : ''}</div></div>
         ${seatCardHTML(p.table)}
         ${mapBlockHTML(p.table)}
         <div class="acts">${p.checkin
