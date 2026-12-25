@@ -718,6 +718,7 @@ document.documentElement.classList.toggle('no-lottery', !CONFIG.LOTTERY);
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <button class="btn btn-gold btn-sm" id="ckWalkin">＋ 臨時出席</button>
         <button class="btn btn-ghost btn-sm" id="ckSync">↻ 同步</button>
+        <button class="btn btn-ghost btn-sm" id="ckLogout" title="清除這台裝置記住的登入">登出</button>
       </div>
     </div>
     <div class="ck-find" id="ckFind">
@@ -844,11 +845,24 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 ========================================================= */
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// 工作人員登入記在這台裝置（關掉瀏覽器也不用重新輸入），按「登出」才清除
 const store = {
-  get(k){ try { return sessionStorage.getItem(k); } catch(e){ return null; } },
-  set(k,v){ try { sessionStorage.setItem(k,v); } catch(e){} },
-  del(k){ try { sessionStorage.removeItem(k); } catch(e){} },
+  get(k){ try { return localStorage.getItem(k) || sessionStorage.getItem(k); } catch(e){ return null; } },
+  set(k,v){ try { localStorage.setItem(k,v); } catch(e){ try { sessionStorage.setItem(k,v); } catch(_){} } },
+  del(k){ try { localStorage.removeItem(k); sessionStorage.removeItem(k); } catch(e){} },
 };
+// 工作人員專屬連結：staff.html#k=密碼（或 #checkin&k=密碼）
+// 點開即記住密碼、免輸入，並立刻把密碼從網址列移除。密碼不寫在程式裡。
+(() => {
+  const m = /(?:^#|&)k=([^&]*)/.exec(location.hash);
+  if (!m) return;
+  let k = m[1];
+  try { k = decodeURIComponent(k); } catch(e){}
+  if (k) store.set('staffKey', k);
+  const rest = location.hash.replace(/(^#|&)k=[^&]*/, '$1').replace(/^#&/, '#').replace(/&$/, '');
+  const search = new URLSearchParams(location.search).has('staff') ? location.search : '?staff';
+  history.replaceState(null, '', location.pathname + search + (rest && rest !== '#' ? rest : '#checkin'));
+})();
 function toast(msg, bad){
   const t = document.createElement('div');
   t.className = 'toast' + (bad ? ' bad' : '');
@@ -1374,6 +1388,7 @@ const Checkin = (() => {
       else if (confirm('確定取消這位的報到？')) toggle(id, false);
     });
     $('#ckSync').onclick = () => load(false);
+    $('#ckLogout').onclick = () => { if (confirm('確定登出？這台裝置之後需重新輸入密碼或再點一次專屬連結。')) { clearInterval(timer); timer = null; store.del('staffKey'); route(); } };
     $('#ckWalkin').onclick = walkin;
   }
   return {
