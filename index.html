@@ -214,7 +214,13 @@ body.v-checkin .skyline{display:none}
 .ck-more summary span{font-weight:500;color:var(--muted);margin-left:6px;font-size:14px}
 .ck-more .stats{margin-top:12px}
 .ck-sub{font-size:14px;color:var(--muted);margin:4px 0 0}
-.ck-more .toolbar{margin:12px 0 0}
+.ck-filter{display:flex;gap:8px;align-items:center;margin-top:10px}
+.ck-filter .seg button{padding:9px 14px;font-size:15px}
+.ck-filter #ckTable{flex:1;min-width:0;max-width:200px;padding:9px 12px;font-size:16px}
+.ck-filter #ckTable.on,.ck-filter .seg:has(button.on:not([data-f=all])){box-shadow:0 0 0 2px var(--gold)}
+.ck-count b{color:var(--green)}
+.ck-count .fl{display:block;margin-bottom:2px}
+.ck-count [data-reset]{margin-left:10px;border:1px solid var(--gold);background:#fff;color:var(--gold-d);border-radius:999px;padding:1px 10px;font-size:13px;font-weight:700;cursor:pointer}
 .row{cursor:pointer}
 .row:hover{border-color:var(--gold)}
 .row .tno{width:60px;height:60px;font-size:24px}
@@ -231,6 +237,7 @@ html.no-lottery .acts-col .ck-btn{padding:6px 16px;font-size:14px}
 @keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 .seat-modal .x{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:50%;border:0;background:#EEE7D6;color:var(--brown);font-size:24px;cursor:pointer}
 .seat-modal .seat-card{width:min(220px,62%)}
+.seat-modal .hello{padding:0 44px}
 .seat-modal .map{margin-top:10px}
 .seat-modal .acts{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:14px}
 .seat-modal .acts .btn{font-size:17px;padding:12px 22px}
@@ -708,10 +715,16 @@ document.documentElement.classList.toggle('no-lottery', !CONFIG.LOTTERY);
         <input class="input" id="ckSearch" type="search" placeholder="輸入姓名任一字、單位或桌號" autocomplete="off" enterkeyhint="search" aria-label="查詢來賓座位">
         <button type="button" id="ckClear" aria-label="清除">×</button>
       </div>
+      <div class="ck-filter">
+        <div class="seg" id="ckSeg">
+          <button data-f="all" class="on">全部</button><button data-f="todo">未報到</button><button data-f="done">已報到</button>
+        </div>
+        <select class="input" id="ckTable" aria-label="篩選桌次"><option value="">所有桌</option></select>
+      </div>
       <div class="ck-count" id="ckCount"></div>
     </div>
     <details class="box card ck-more" id="ckMore">
-      <summary>報到統計・各桌情形・篩選 <span id="ckSum"></span></summary>
+      <summary>報到統計・各桌情形 <span id="ckSum"></span></summary>
       <div class="stats">
         <div class="stat hl lottery-only"><div class="k">已摸彩登錄</div><div class="v" id="sReg">0</div></div>
         <div class="stat"><div class="k">已報到</div><div class="v" id="sDone">0 <small>/ 0</small></div><div class="bar"><i id="sBar" style="width:0"></i></div></div>
@@ -721,12 +734,6 @@ document.documentElement.classList.toggle('no-lottery', !CONFIG.LOTTERY);
       </div>
       <div class="ck-sub">各桌報到情形（點選可只看該桌）</div>
       <div class="tables" id="tblChips"></div>
-      <div class="toolbar">
-        <div class="seg" id="ckSeg">
-          <button data-f="all" class="on">全部</button><button data-f="todo">未報到</button><button data-f="done">已報到</button>
-        </div>
-        <select class="input" id="ckTable"><option value="">所有桌</option></select>
-      </div>
     </details>
     <div class="list" id="ckList"></div>
   </section>
@@ -864,7 +871,7 @@ const Mock = (() => {
     for (let i = 0; i < n; i++, k++) {
       const reg = t !== '主桌' && k % 10 < 6;
       people.push({ id: 'A' + String(k + 1).padStart(3,'0'), pid: String(830000 + k * 37), table: t, group: g,
-        name: SUR[(k * 7) % SUR.length] + GIV[(k * 11) % GIV.length], title: '', unit: UNITS[t],
+        name: SUR[(k * 7) % SUR.length] + GIV[(k * 11) % GIV.length], title: t === '主桌' ? ['副院長','主任','院長'][k % 3] : ['主任','組長','專員','技術員','護理師','醫師'][k % 6], unit: UNITS[t],
         diet: k % 37 === 5 ? '素' : '葷', eligible: t !== '主桌', checkin: (k % 10 < 7) ? '2026/12/29 17:4' + (k % 10) + ':00' : '',
         reg: reg ? '2026/12/29 18:1' + (k % 10) + ':00' : '', note: '' });
     }
@@ -1169,19 +1176,21 @@ const Checkin = (() => {
     const t = $('#ckTable').value;
     let list = people.filter(p => (!t || p.table === t) &&
       (filter === 'all' || (filter === 'done' ? p.checkin : !p.checkin)) &&
-      (!q || (p.name + p.unit + p.group).replace(/\s+/g, '').includes(q) || p.table === q || p.id.toUpperCase() === q.toUpperCase()));
+      (!q || (p.name + p.unit + p.title).replace(/\s+/g, '').includes(q) || p.table === q || p.id.toUpperCase() === q.toUpperCase()));
     list.sort((a, b) => sortTable(a.table, b.table) || a.name.localeCompare(b.name, 'zh-Hant'));
     hlq = q;
     $('.ck-search').classList.toggle('has', !!q);
-    $('#ckCount').textContent = q || t || filter !== 'all' ? `找到 ${list.length} 位${list.length ? '，點選可看座位圖' : ''}` : `共 ${list.length} 位來賓・點選可看座位圖`;
+    $('#ckTable').classList.toggle('on', !!t);
+    const fl = [t && tableLabel(t), filter === 'todo' ? '未報到' : filter === 'done' ? '已報到' : ''].filter(Boolean).join('・');
+    $('#ckCount').innerHTML = (fl ? `<span class="fl">篩選：<b>${esc(fl)}</b><button type="button" data-reset>清除篩選</button></span>` : '') + `<span>${q || fl ? `找到 ${list.length} 位${list.length ? '，點選可看座位圖' : ''}` : `共 ${list.length} 位來賓・點選可看座位圖`}</span>`;
     $('#ckList').innerHTML = list.length ? list.map(rowHTML).join('') : '<p class="hint" style="text-align:center">沒有符合的名單。請換個字查詢；現場臨時出席請按「＋ 臨時出席」。</p>';
   }
   function rowHTML(p){
     const main = p.table === '主桌';
     return `<div class="row${p.checkin ? ' done' : ''}" data-id="${esc(p.id)}">
       <div class="tno${main ? ' main' : ''}">${esc(main ? '主桌' : p.table)}</div>
-      <div class="who"><div class="nm">${hl(p.name)}<small>${esc(p.title)}</small>${p.diet === '素' ? '<span class="tag veg">素</span>' : ''}${p.note === '現場新增' ? '<span class="tag walk">臨時</span>' : ''}${CONFIG.LOTTERY && p.reg ? '<span class="tag lucky">★ 已登錄</span>' : ''}</div>
-        <div class="un">${hl(p.unit)}${p.group ? '・' + hl(p.group) : ''}</div></div>
+      <div class="who"><div class="nm">${hl(p.name)}${p.diet === '素' ? '<span class="tag veg">素</span>' : ''}${p.note === '現場新增' ? '<span class="tag walk">臨時</span>' : ''}${CONFIG.LOTTERY && p.reg ? '<span class="tag lucky">★ 已登錄</span>' : ''}</div>
+        <div class="un">${hl(p.unit)}${p.title ? '・' + hl(p.title) : ''}</div></div>
       <div class="acts-col">${!CONFIG.LOTTERY ? (p.checkin
           ? `<div class="done-at">✓ 已報到 ${esc(String(p.checkin).slice(-8, -3))}</div>`
           : '<button class="ck-btn" data-act="in">報到</button>') + '<span class="see">座位圖 ›</span></div></div>' : `
@@ -1200,7 +1209,7 @@ const Checkin = (() => {
     const paint = () => {
       m.innerHTML = `<div class="card" role="dialog" aria-label="${esc(p.name)} 的座位">
         <button class="x" data-x aria-label="關閉">×</button>
-        <div class="hello"><div class="who-line"><b>${esc(p.name)}</b>${p.unit ? `<span class="u">${esc(p.unit)}</span>` : ''}${p.diet === '素' ? '<span class="tag veg">素</span>' : ''}</div></div>
+        <div class="hello"><div class="who-line"><b>${esc(p.name)}</b>${p.unit || p.title ? `<span class="u">${esc([p.unit, p.title].filter(Boolean).join('・'))}</span>` : ''}${p.diet === '素' ? '<span class="tag veg">素</span>' : ''}</div></div>
         ${seatCardHTML(p.table)}
         ${mapBlockHTML(p.table)}
         <div class="acts">${p.checkin
@@ -1275,6 +1284,11 @@ const Checkin = (() => {
       filter = b.dataset.f; $('#ckSeg').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); render();
     });
     $('#ckSearch').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
+    $('#ckCount').addEventListener('click', e => {
+      if (!e.target.closest('[data-reset]')) return;
+      filter = 'all'; $('#ckTable').value = '';
+      $('#ckSeg').querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.f === 'all')); render();
+    });
     $('#ckClear').onclick = () => { $('#ckSearch').value = ''; render(); $('#ckSearch').focus(); };
     $('#ckList').addEventListener('click', e => {
       const btn = e.target.closest('[data-act]');
