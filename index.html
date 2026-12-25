@@ -6,7 +6,7 @@
 <title>教學年終感謝餐會｜桌號查詢</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@400;500;600;700;900&display=swap" rel="stylesheet">
 <style>
 :root{
   --cream:#FBF6EA; --cream-2:#F3EAD3; --paper:#FFFDF7;
@@ -14,8 +14,8 @@
   --gold:#C69A3D; --gold-l:#EBD391; --gold-d:#8A6520;
   --brown:#6B3A1F; --ink:#2E2418; --muted:#857661;
   --red:#B5372B; --line:#E4D6B4;
-  --serif:'Noto Serif TC','Songti TC',serif;
-  --sans:'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif;
+  --serif:'Chiron GoRound TC','PingFang TC','Microsoft JhengHei',sans-serif;
+  --sans:'Chiron GoRound TC','PingFang TC','Microsoft JhengHei',sans-serif;
   --radius:18px;
   --shadow:0 10px 30px rgba(90,64,20,.12),0 2px 6px rgba(90,64,20,.08);
 }
@@ -80,7 +80,7 @@ body.v-lottery .topbar,body.v-sign .topbar{display:none}
 .ribbon b{color:var(--gold-l);margin:0 .35em}
 .ribbon .tw{color:var(--gold-l);font-style:normal;font-size:.5em;vertical-align:.3em;margin:0 .8em}
 .star4{position:absolute;right:-8px;top:-14px;width:clamp(30px,7vw,50px);animation:tw 3.6s ease-in-out infinite}
-.tagline{color:var(--brown);font-family:var(--serif);font-weight:700;letter-spacing:.38em;text-indent:.38em;font-size:clamp(12px,3.3vw,17px);margin:clamp(10px,2.6vw,18px) 0 0}
+.tagline{color:var(--brown);font-family:var(--serif);font-weight:700;letter-spacing:.38em;text-indent:.38em;font-size:clamp(15px,4vw,21px);margin:clamp(10px,2.6vw,18px) 0 0}
 .tagline.sm{letter-spacing:.12em;text-indent:.12em}
 .knot{display:flex;align-items:center;gap:10px;margin:clamp(12px,3vw,20px) auto;max-width:560px}
 .knot::before,.knot::after{content:"";flex:1;height:1.5px;background:linear-gradient(90deg,transparent,var(--gold) 25%,var(--gold-d))}
@@ -108,6 +108,7 @@ body.v-lottery .topbar,body.v-sign .topbar{display:none}
 .btn-ghost{background:transparent;color:var(--green);border:1.5px solid var(--green)}
 .btn-sm{padding:8px 12px;font-size:14px;border-radius:10px}
 .hint{color:var(--muted);font-size:14px;margin:10px 2px 0}
+.finder .hint{font-size:clamp(15px,3.9vw,17px);color:#6B5A44}
 .err{color:var(--red);font-weight:700}
 
 /* ---------- 桌號查詢 ---------- */
@@ -120,6 +121,7 @@ body.v-lottery .topbar,body.v-sign .topbar{display:none}
 .pill-form .input:focus{box-shadow:0 0 0 3px rgba(235,211,145,.9)}
 .pill-form .btn{border-radius:999px;font-size:clamp(17px,4.4vw,19px);padding:13px clamp(18px,4vw,30px);letter-spacing:.2em}
 .finder .hint{text-align:center}
+.finder .pill-form{max-width:560px;margin-left:auto;margin-right:auto}
 html:not(.staff-mode) .staff-only{display:none!important}
 html.no-lottery .lottery-only,html:not(.no-lottery) .no-lottery-only{display:none!important}
 @media (min-width:721px){ html.no-lottery .stats{grid-template-columns:repeat(4,1fr)} }
@@ -130,8 +132,11 @@ html.no-lottery .lottery-only,html:not(.no-lottery) .no-lottery-only{display:non
 .result:empty{display:none}
 .result.card{padding:clamp(16px,4vw,26px)}
 .hello{font-family:var(--serif);font-size:clamp(18px,4.8vw,22px);color:var(--ink);text-align:center}
-.hello b{color:var(--green);font-size:1.3em}
-.seat-card{width:min(230px,66%);margin:14px auto 8px;border-radius:22px;background:var(--green);padding:7px 7px 0;box-shadow:0 0 0 2px var(--gold-l),0 0 0 4px var(--gold),var(--shadow);animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+.hello b{color:var(--green);font-size:1.45em;letter-spacing:.06em}
+.hello .who-line{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 12px}
+.hello .u{font-family:var(--sans);font-weight:700;font-size:clamp(14px,3.8vw,17px);color:var(--gold-d);background:#FFF4D6;border:1px solid var(--gold-l);border-radius:999px;padding:3px 14px;letter-spacing:.06em}
+.hello .sub{margin-top:6px;font-size:clamp(17px,4.6vw,21px);color:var(--brown)}
+.seat-card{width:min(230px,66%);margin:14px auto 8px;border-radius:22px;background:var(--green);padding:7px;box-shadow:0 0 0 2px var(--gold-l),0 0 0 4px var(--gold),var(--shadow);animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
 .seat-card .in{display:flex;align-items:baseline;justify-content:center;gap:4px;background:#fff;border-radius:16px;padding:12px 8px 10px;text-align:center;font-family:var(--serif);font-weight:900;color:var(--brown)}
 .seat-card .n{font-size:clamp(76px,22vw,108px);line-height:1;color:var(--green)}
 .seat-card .n.long{font-size:clamp(52px,15vw,72px);padding:12px 0}
@@ -141,7 +146,8 @@ html.no-lottery .lottery-only,html:not(.no-lottery) .no-lottery-only{display:non
 .pick{display:grid;gap:10px;margin-top:12px}
 .pick button{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;background:#fff;border:1.5px solid var(--line);border-radius:12px;cursor:pointer;font-size:17px;text-align:left}
 .pick button:hover{border-color:var(--gold)}
-.pick small{color:var(--muted)}
+.pick small{color:#6B5A44;font-size:16px}
+.pick button{font-size:19px}
 .map{margin:14px auto 0;max-width:620px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px}
 .map svg{display:block;width:100%;height:auto}
 .legend{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;font-size:13px;color:var(--muted);margin-top:6px}
@@ -150,14 +156,14 @@ html.no-lottery .lottery-only,html:not(.no-lottery) .no-lottery-only{display:non
 .pulse{animation:pulse 1.6s ease-out infinite;transform-box:fill-box}
 
 /* ---------- 頁尾：聯絡人＋院區剪影 ---------- */
-footer{position:relative;z-index:1;text-align:center;color:var(--muted);font-size:13px;padding:14px 0 0}
-.event-line{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 0;margin:0 16px 12px;font-family:var(--serif);font-weight:700;color:var(--brown);font-size:clamp(14px,3.6vw,16px);letter-spacing:.08em}
+footer{position:relative;z-index:1;text-align:center;color:var(--muted);font-size:15px;padding:18px 0 0}
+.event-line{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 0;margin:0 16px 12px;font-family:var(--serif);font-weight:700;color:var(--brown);font-size:clamp(17px,4.5vw,21px);letter-spacing:.08em;line-height:1.5}
 .event-line span{white-space:nowrap}
 .event-line span + span::before{content:"";display:inline-block;width:5px;height:5px;margin:0 14px;border-radius:50%;background:var(--gold);vertical-align:middle}
 .event-line::before,.event-line::after{content:"";width:clamp(18px,6vw,60px);height:1.5px;background:linear-gradient(90deg,transparent,var(--gold));margin:0 12px}
 .event-line::after{transform:scaleX(-1)}
 body.v-checkin .event-line:not(.contact-line){display:none}
-.contact-line{font-size:clamp(13px,3.4vw,15px);font-weight:600;color:var(--ink);margin-bottom:10px}
+.contact-line{font-size:clamp(16px,4.1vw,19px);font-weight:600;color:var(--ink);margin-bottom:12px}
 .contact-line::before,.contact-line::after{visibility:hidden}
 @media (max-width:560px){
   .event-line{flex-direction:column;gap:2px}
@@ -193,6 +199,42 @@ body.v-checkin .skyline{display:none}
 .bar{height:8px;border-radius:4px;background:var(--cream-2);overflow:hidden;margin-top:6px}
 .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--green-3));transition:width .4s}
 .toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+/* 座位引導：搜尋為主 */
+.ck-find{position:sticky;top:0;z-index:6;margin:0 -4px 12px;padding:8px 4px 6px;background:linear-gradient(180deg,var(--cream) 80%,rgba(251,246,234,0))}
+.ck-search{position:relative;display:flex;align-items:center;background:#fff;border:2px solid var(--green);border-radius:999px;box-shadow:0 6px 18px rgba(16,68,48,.12);padding:0 8px 0 18px}
+.ck-search svg{width:24px;height:24px;color:var(--green);flex:0 0 auto}
+.ck-search .input{border:0;box-shadow:none;background:none;font-size:clamp(19px,5vw,22px);padding:15px 10px;flex:1;min-width:0}
+.ck-search .input:focus{box-shadow:none}
+.ck-search .input::-webkit-search-cancel-button{display:none}
+#ckClear{border:0;background:#EEE7D6;color:var(--brown);width:34px;height:34px;border-radius:50%;font-size:20px;line-height:1;cursor:pointer;flex:0 0 auto}
+.ck-search:not(.has) #ckClear{visibility:hidden}
+.ck-count{font-size:15px;color:var(--muted);margin:8px 6px 0}
+.ck-more{margin-bottom:12px}
+.ck-more summary{cursor:pointer;font-weight:700;color:var(--green)}
+.ck-more summary span{font-weight:500;color:var(--muted);margin-left:6px;font-size:14px}
+.ck-more .stats{margin-top:12px}
+.ck-sub{font-size:14px;color:var(--muted);margin:4px 0 0}
+.ck-more .toolbar{margin:12px 0 0}
+.row{cursor:pointer}
+.row:hover{border-color:var(--gold)}
+.row .tno{width:60px;height:60px;font-size:24px}
+.row mark{background:var(--green);color:#fff;border-radius:4px;padding:0 2px;font-weight:700}
+.row .see{font-size:13px;color:var(--gold-d);font-weight:700;white-space:nowrap}
+html.no-lottery .acts-col{min-width:0;align-items:flex-end;justify-content:center}
+html.no-lottery .acts-col .ck-btn{padding:6px 16px;font-size:14px}
+.row .see{font-size:14px}
+.row .tno.main{font-size:17px!important;letter-spacing:0}
+/* 座位卡（點來賓後顯示） */
+.seat-modal{place-items:end center;padding:0}
+.seat-modal .card{width:min(680px,100%);max-height:94vh;overflow:auto;border-radius:24px 24px 0 0;padding:20px clamp(14px,4vw,26px) 18px;position:relative;animation:up .25s ease-out}
+@media (min-width:721px){ .seat-modal{place-items:center;padding:16px} .seat-modal .card{border-radius:24px} }
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.seat-modal .x{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:50%;border:0;background:#EEE7D6;color:var(--brown);font-size:24px;cursor:pointer}
+.seat-modal .seat-card{width:min(220px,62%)}
+.seat-modal .map{margin-top:10px}
+.seat-modal .acts{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:14px}
+.seat-modal .acts .btn{font-size:17px;padding:12px 22px}
+.seat-modal .ck-state{color:var(--green-3);font-weight:700}
 .toolbar .input{font-size:19px}
 .seg{display:inline-flex;background:#fff;border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
 .seg button{border:0;background:none;padding:10px 14px;cursor:pointer;color:var(--muted);font-weight:700}
@@ -224,8 +266,10 @@ select.input{flex:0 0 auto;font-size:16px;padding:10px 12px}
 .stat.hl{background:linear-gradient(180deg,#FFF7DF,#FFEFC4);border-color:var(--gold-l)}
 .stat.hl .v{color:var(--gold-d)}
 @media (max-width:560px){
-  .row{grid-template-columns:52px 1fr}
-  .acts-col{grid-column:1/-1;flex-direction:row;align-items:center;min-width:0}
+  html:not(.no-lottery) .row{grid-template-columns:52px 1fr}
+  html:not(.no-lottery) .acts-col{grid-column:1/-1;flex-direction:row;align-items:center;min-width:0}
+  html.no-lottery .acts-col{min-width:0}
+  .row .tno{width:52px;height:52px;font-size:21px}
   .acts-col .reg-btn,.acts-col .reg-ok,.acts-col .reg-na{flex:1}
   .acts-col .ck-btn{align-self:center;padding:8px 16px}
   .acts-col .done-at{flex:0 0 auto}
@@ -422,7 +466,7 @@ body.v-lottery .gate .card{margin-top:40px}
 @media (max-width:720px){
   .deco .flow{width:340px;opacity:.55}
   .deco .flow-tl{top:4px;left:-60px}
-  .tagline{letter-spacing:.16em;text-indent:.16em}
+  .tagline{letter-spacing:.1em;text-indent:.1em}
   .ribbon .tw{display:none}
   .lt-top{grid-template-columns:1fr;grid-template-areas:"brand" "head" "tools"}
   .lt-top .brand{justify-self:center}
@@ -539,7 +583,7 @@ document.documentElement.classList.toggle('no-lottery', !CONFIG.LOTTERY);
     <pattern id="pWin2" width="14" height="10" patternUnits="userSpaceOnUse"><rect x="2" y="2" width="10" height="5" fill="#7FA0AE"/></pattern>
   </defs>
   <path id="bannerWave" d="M240 220 C 330 208, 420 220, 540 230 C 660 241, 760 251, 860 248 C 920 246, 970 235, 1010 221"/>
-  <symbol id="emblem" viewBox="0 0 44 44"><circle cx="22" cy="22" r="21" fill="#17553A"/><circle cx="22" cy="22" r="17.5" fill="none" stroke="#EBD391" stroke-width="1"/><text x="22" y="29" text-anchor="middle" font-family="Noto Serif TC,serif" font-weight="900" font-size="19" fill="#EBD391">奇</text></symbol>
+  <symbol id="emblem" viewBox="0 0 44 44"><circle cx="22" cy="22" r="21" fill="#17553A"/><circle cx="22" cy="22" r="17.5" fill="none" stroke="#EBD391" stroke-width="1"/><text x="22" y="29" text-anchor="middle" font-family="Chiron GoRound TC,sans-serif" font-weight="900" font-size="19" fill="#EBD391">奇</text></symbol>
   <symbol id="knot" viewBox="0 0 46 20"><g fill="none" stroke="#A97A26" stroke-width="1.6"><path d="M23 10 C 17 2 9 2 9 10 C 9 18 17 18 23 10 C 29 2 37 2 37 10 C 37 18 29 18 23 10Z"/><circle cx="23" cy="10" r="2.2" fill="#A97A26"/><path d="M2 10h5M39 10h5"/></g></symbol>
   <symbol id="swash" viewBox="0 0 560 60"><path d="M20 44 C 140 26 330 20 470 22 C 520 23 548 16 540 6 C 534 -1 516 6 520 16" fill="none" stroke="url(#gLeaf)" stroke-width="3" stroke-linecap="round"/><path d="M60 50 C 190 34 360 30 500 30" fill="none" stroke="url(#gLeaf)" stroke-width="1.4" stroke-linecap="round" opacity=".7"/></symbol>
   <symbol id="star4" viewBox="0 0 40 40"><path d="M20 0 C 22 14 26 18 40 20 C 26 22 22 26 20 40 C 18 26 14 22 0 20 C 14 18 18 14 20 0Z" fill="#F2C94C"/></symbol>
@@ -599,7 +643,7 @@ document.documentElement.classList.toggle('no-lottery', !CONFIG.LOTTERY);
       </div>
       <svg class="swash" viewBox="0 0 560 60" aria-hidden="true"><use href="#swash"/></svg>
       <div class="banner" role="img" aria-label="同行有您・教學有光"><svg viewBox="0 0 1200 400" aria-hidden="true"><text class="banner-text"><textPath href="#bannerWave" startOffset="50%" text-anchor="middle">同行有您<tspan class="dot">・</tspan>教學有光</textPath></text></svg></div>
-      <p class="tagline">感謝每一份投入，讓教學的力量持續綻放</p>
+      <p class="tagline"><span class="nw">感謝每一份投入，</span><span class="nw">讓教學的力量持續綻放</span></p>
     </header>
 
     <div class="finder">
@@ -652,30 +696,38 @@ document.documentElement.classList.toggle('no-lottery', !CONFIG.LOTTERY);
   <!-- ============ 報到 ============ -->
   <section id="view-checkin" class="hidden">
     <div class="ck-head">
-      <h1><b id="ckTitle">摸彩登錄協助</b><span>教學年終感謝餐會</span></h1>
+      <h1><b id="ckTitle">座位引導</b><span>教學年終感謝餐會</span></h1>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <button class="btn btn-gold btn-sm" id="ckWalkin">＋ 臨時出席</button>
         <button class="btn btn-ghost btn-sm" id="ckSync">↻ 同步</button>
       </div>
     </div>
-    <div class="stats">
-      <div class="stat hl lottery-only"><div class="k">已摸彩登錄</div><div class="v" id="sReg">0</div></div>
-      <div class="stat"><div class="k">已報到</div><div class="v" id="sDone">0 <small>/ 0</small></div><div class="bar"><i id="sBar" style="width:0"></i></div></div>
-      <div class="stat"><div class="k">未報到</div><div class="v" id="sLeft">0</div></div>
-      <div class="stat"><div class="k">素食（已到 / 全部）</div><div class="v" id="sVeg">0 <small>/ 0</small></div></div>
-      <div class="stat"><div class="k">最後同步</div><div class="v" style="font-size:20px" id="sTime">—</div></div>
-    </div>
-    <details class="box card" id="tblBox">
-      <summary>各桌報到情形</summary>
-      <div class="tables" id="tblChips"></div>
-    </details>
-    <div class="toolbar">
-      <input class="input" id="ckSearch" placeholder="搜尋姓名、單位或桌號" autocomplete="off" style="flex:1 1 260px">
-      <div class="seg" id="ckSeg">
-        <button data-f="all" class="on">全部</button><button data-f="todo">未報到</button><button data-f="done">已報到</button>
+    <div class="ck-find">
+      <div class="ck-search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+        <input class="input" id="ckSearch" type="search" placeholder="輸入姓名任一字、單位或桌號" autocomplete="off" enterkeyhint="search" aria-label="查詢來賓座位">
+        <button type="button" id="ckClear" aria-label="清除">×</button>
       </div>
-      <select class="input" id="ckTable"><option value="">所有桌</option></select>
+      <div class="ck-count" id="ckCount"></div>
     </div>
+    <details class="box card ck-more" id="ckMore">
+      <summary>報到統計・各桌情形・篩選 <span id="ckSum"></span></summary>
+      <div class="stats">
+        <div class="stat hl lottery-only"><div class="k">已摸彩登錄</div><div class="v" id="sReg">0</div></div>
+        <div class="stat"><div class="k">已報到</div><div class="v" id="sDone">0 <small>/ 0</small></div><div class="bar"><i id="sBar" style="width:0"></i></div></div>
+        <div class="stat"><div class="k">未報到</div><div class="v" id="sLeft">0</div></div>
+        <div class="stat"><div class="k">素食（已到 / 全部）</div><div class="v" id="sVeg">0 <small>/ 0</small></div></div>
+        <div class="stat"><div class="k">最後同步</div><div class="v" style="font-size:20px" id="sTime">—</div></div>
+      </div>
+      <div class="ck-sub">各桌報到情形（點選可只看該桌）</div>
+      <div class="tables" id="tblChips"></div>
+      <div class="toolbar">
+        <div class="seg" id="ckSeg">
+          <button data-f="all" class="on">全部</button><button data-f="todo">未報到</button><button data-f="done">已報到</button>
+        </div>
+        <select class="input" id="ckTable"><option value="">所有桌</option></select>
+      </div>
+    </details>
     <div class="list" id="ckList"></div>
   </section>
 
@@ -739,7 +791,7 @@ document.documentElement.classList.toggle('no-lottery', !CONFIG.LOTTERY);
 <footer>
   <div class="event-line" id="evLine"></div>
   <div class="event-line contact-line" id="evContact"></div>
-  <nav><span class="lottery-only"><a href="#query">桌號查詢</a>｜<a href="#lucky">摸彩登錄</a></span><span class="staff-only lottery-only">工作人員：<a href="#checkin">協助登錄・報到</a>｜<a href="#lottery">抽獎</a>｜<a href="#sign">列印標示</a></span><span class="staff-only no-lottery-only">工作人員：<a href="#query">桌號查詢</a>｜<a href="#checkin">報到</a></span></nav>
+  <nav><span class="lottery-only"><a href="#query">桌號查詢</a>｜<a href="#lucky">摸彩登錄</a></span><span class="staff-only lottery-only">工作人員：<a href="#checkin">座位引導・協助登錄</a>｜<a href="#lottery">抽獎</a>｜<a href="#sign">列印標示</a></span><span class="staff-only no-lottery-only">工作人員：<a href="#checkin">座位引導</a></span></nav>
   <svg class="skyline" viewBox="55 0 900 190" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
     <g stroke="#C9D1D2" stroke-width="1">
       <rect x="180" y="102" width="120" height="80" fill="url(#gBld)"/><rect x="180" y="102" width="120" height="80" fill="url(#pWin)"/>
@@ -954,16 +1006,16 @@ function mapSVG(highlight){
     const stroke = on ? '#8A6520' : sp ? '#A9BCD0' : '#2C7A52';
     return `${on ? `<circle class="pulse" cx="${x}" cy="${y}" r="36" fill="none" stroke="#C69A3D" stroke-width="4"/>` : ''}
       <ellipse cx="${x}" cy="${y}" rx="36" ry="31" fill="${fill}" stroke="${stroke}" stroke-width="${on ? 3 : 1.6}"/>
-      <text x="${x}" y="${y + 8}" text-anchor="middle" font-family="Noto Serif TC,serif" font-weight="900" font-size="${on ? 26 : 20}" fill="${on ? '#fff' : sp ? '#6B86A3' : '#17553A'}">${t}</text>`;
+      <text x="${x}" y="${y + 8}" text-anchor="middle" font-family="Chiron GoRound TC,sans-serif" font-weight="900" font-size="${on ? 26 : 20}" fill="${on ? '#fff' : sp ? '#6B86A3' : '#17553A'}">${t}</text>`;
   };
   const main = highlight === '主桌';
   let s = `<svg viewBox="100 20 650 575" role="img" aria-label="座位圖${highlight ? '，' + tableLabel(highlight) + '已標示' : ''}">
     <defs><radialGradient id="hl" cx=".35" cy=".3"><stop offset="0" stop-color="#E9C66F"/><stop offset="1" stop-color="#9C7225"/></radialGradient></defs>
     <path d="M318 32 H523 V70 Q420 112 318 70 Z" fill="#E3D8BE" stroke="#B9A77D"/>
-    <text x="420" y="62" text-anchor="middle" font-family="Noto Serif TC,serif" font-weight="900" font-size="24" fill="#6B5A35" letter-spacing="10">舞台</text>
+    <text x="420" y="62" text-anchor="middle" font-family="Chiron GoRound TC,sans-serif" font-weight="900" font-size="24" fill="#6B5A35" letter-spacing="10">舞台</text>
     ${main ? `<circle class="pulse" cx="427" cy="150" r="36" fill="none" stroke="#C69A3D" stroke-width="4"/>` : ''}
     <circle cx="427" cy="150" r="36" fill="${main ? 'url(#hl)' : '#FFF4D6'}" stroke="#8A6520" stroke-width="${main ? 3 : 1.6}"/>
-    <text x="427" y="158" text-anchor="middle" font-family="Noto Serif TC,serif" font-weight="900" font-size="21" fill="${main ? '#fff' : '#8A6520'}">主桌</text>
+    <text x="427" y="158" text-anchor="middle" font-family="Chiron GoRound TC,sans-serif" font-weight="900" font-size="21" fill="${main ? '#fff' : '#8A6520'}">主桌</text>
     <rect x="416" y="195" width="24" height="340" rx="3" fill="#D9D2C2"/>`;
   Object.entries(MAP_TABLES).forEach(([t, [x, y]]) => { s += cell(t, x, y); });
   [[145,'入口'],[427,'入口'],[712,'入口']].forEach(([x, l]) => {
@@ -977,7 +1029,7 @@ function mapSVG(highlight){
 ========================================================= */
 const VIEWS = ['query', 'lucky', 'sign', 'checkin', 'lottery'];
 const PUBLIC_VIEWS = ['query', 'lucky'];
-$('#ckTitle').textContent = CONFIG.LOTTERY ? '摸彩登錄協助' : '報到系統';
+$('#ckTitle').textContent = CONFIG.LOTTERY ? '座位引導・摸彩登錄協助' : '座位引導';
 // 工作人員頁（報到、抽獎、列印標示）只能從 staff.html 進入（網址帶 ?staff）
 const STAFF_MODE = new URLSearchParams(location.search).has('staff');
 document.documentElement.classList.toggle('staff-mode', STAFF_MODE);
@@ -1004,7 +1056,7 @@ function route(){
 }
 function showGate(view){
   $('#view-gate').classList.remove('hidden');
-  $('#gateTitle').textContent = view === 'lottery' ? '抽獎系統登入' : CONFIG.LOTTERY ? '摸彩登錄協助・登入' : '報到系統登入';
+  $('#gateTitle').textContent = view === 'lottery' ? '抽獎系統登入' : CONFIG.LOTTERY ? '座位引導・摸彩登錄協助 登入' : '座位引導 登入';
   $('#gateErr').textContent = CONFIG.GAS_URL ? '' : '（示範模式：密碼 1229）';
   setTimeout(() => $('#gateKey').focus(), 50);
 }
@@ -1034,13 +1086,20 @@ CONFIG.EVENT.contact.replace(/）$/, '').split('（').forEach(t => {
 });
 if (!CONFIG.GAS_URL) { const d = document.createElement('div'); d.className = 'demo-flag'; d.textContent = '示範模式（假資料）'; document.body.appendChild(d); }
 
+function seatCardHTML(t){
+  const long = t === '主桌' || t.length > 2;
+  return `<div class="seat-card"><div class="in">${t === '主桌' ? '' : '<span class="u">第</span>'}<span class="n${long ? ' long' : ''}">${esc(t === '主桌' ? '主桌' : t)}</span>${t === '主桌' ? '' : '<span class="u">桌</span>'}</div></div>`;
+}
+function mapBlockHTML(t){
+  return `<div class="map">${mapSVG(t)}</div>
+    <div class="legend"><span><i style="background:#B8892F"></i>${t === '主桌' ? '主桌位置' : '座位位置'}</span><span><i style="background:#FFF4D6;border:1px solid #8A6520"></i>主桌</span><span>舞台在上方・入口在下方</span></div>`;
+}
 function showSeat(r){
   const long = r.table === '主桌' || r.table.length > 2;
   $('#qResult').innerHTML = `
-    <div class="hello"><b>${esc(r.name)}</b>　您好，您的座位在</div>
+    <div class="hello"><div class="who-line"><b>${esc(r.name)}</b>${r.unit ? `<span class="u">${esc(r.unit)}</span>` : ''}</div><div class="sub">您好，您的座位在</div></div>
     <div class="seat-grid"><div class="seat-side">
-    <div class="seat-card"><div class="in">${r.table === '主桌' ? '' : '<span class="u">第</span>'}<span class="n${long ? ' long' : ''}">${esc(r.table === '主桌' ? '主桌' : r.table)}</span>${r.table === '主桌' ? '' : '<span class="u">桌</span>'}</div><span class="cap">您的座位</span></div>
-    ${r.unit ? `<div class="unit">${esc(r.unit)}</div>` : ''}
+    <div class="seat-card"><div class="in">${r.table === '主桌' ? '' : '<span class="u">第</span>'}<span class="n${long ? ' long' : ''}">${esc(r.table === '主桌' ? '主桌' : r.table)}</span>${r.table === '主桌' ? '' : '<span class="u">桌</span>'}</div></div>
     </div><div class="map-side">
     <div class="map">${mapSVG(r.table)}</div>
     <div class="legend"><span><i style="background:#B8892F"></i>您的座位</span><span><i style="background:#FFF4D6;border:1px solid #8A6520"></i>主桌</span><span>舞台在上方・入口在下方</span></div>
@@ -1067,7 +1126,13 @@ $('#qForm').addEventListener('submit', async e => {
    報到
 ========================================================= */
 const Checkin = (() => {
-  let people = [], filter = 'all', timer = null, busy = new Set(), started = false, spReg = 0;
+  let people = [], filter = 'all', timer = null, busy = new Set(), started = false, spReg = 0, hlq = '';
+  // 把查詢字標亮
+  const hl = txt => {
+    txt = String(txt || '');
+    if (!hlq) return esc(txt);
+    return txt.split(hlq).map(esc).join(`<mark>${esc(hlq)}</mark>`);
+  };
   async function load(silent){
     try {
       const r = await staffApi('list');
@@ -1098,6 +1163,7 @@ const Checkin = (() => {
       return `<div class="tchip${d === g.length ? ' full' : ''}" data-t="${esc(t)}"><b>${esc(t === '主桌' ? '主桌' : t + ' 桌')}</b><span>${d} / ${g.length}</span></div>`;
     }).join('');
     $('#tblChips').querySelectorAll('.tchip').forEach(c => c.onclick = () => { $('#ckTable').value = c.dataset.t; render(); });
+    $('#ckSum').textContent = `已報到 ${done} / ${total}`;
     // list
     const q = $('#ckSearch').value.trim().replace(/\s+/g, '');
     const t = $('#ckTable').value;
@@ -1105,23 +1171,53 @@ const Checkin = (() => {
       (filter === 'all' || (filter === 'done' ? p.checkin : !p.checkin)) &&
       (!q || (p.name + p.unit + p.group).replace(/\s+/g, '').includes(q) || p.table === q || p.id.toUpperCase() === q.toUpperCase()));
     list.sort((a, b) => sortTable(a.table, b.table) || a.name.localeCompare(b.name, 'zh-Hant'));
-    $('#ckList').innerHTML = list.length ? list.map(rowHTML).join('') : '<p class="hint" style="text-align:center">沒有符合的名單。現場臨時出席請按「＋ 臨時出席」。</p>';
+    hlq = q;
+    $('.ck-search').classList.toggle('has', !!q);
+    $('#ckCount').textContent = q || t || filter !== 'all' ? `找到 ${list.length} 位${list.length ? '，點選可看座位圖' : ''}` : `共 ${list.length} 位來賓・點選可看座位圖`;
+    $('#ckList').innerHTML = list.length ? list.map(rowHTML).join('') : '<p class="hint" style="text-align:center">沒有符合的名單。請換個字查詢；現場臨時出席請按「＋ 臨時出席」。</p>';
   }
   function rowHTML(p){
     const main = p.table === '主桌';
     return `<div class="row${p.checkin ? ' done' : ''}" data-id="${esc(p.id)}">
       <div class="tno${main ? ' main' : ''}">${esc(main ? '主桌' : p.table)}</div>
-      <div class="who"><div class="nm">${esc(p.name)}<small>${esc(p.title)}</small>${p.diet === '素' ? '<span class="tag veg">素</span>' : ''}${p.note === '現場新增' ? '<span class="tag walk">臨時</span>' : ''}${CONFIG.LOTTERY && p.reg ? '<span class="tag lucky">★ 已登錄</span>' : ''}</div>
-        <div class="un">${esc(p.unit)}${p.group ? '・' + esc(p.group) : ''}</div></div>
+      <div class="who"><div class="nm">${hl(p.name)}<small>${esc(p.title)}</small>${p.diet === '素' ? '<span class="tag veg">素</span>' : ''}${p.note === '現場新增' ? '<span class="tag walk">臨時</span>' : ''}${CONFIG.LOTTERY && p.reg ? '<span class="tag lucky">★ 已登錄</span>' : ''}</div>
+        <div class="un">${hl(p.unit)}${p.group ? '・' + hl(p.group) : ''}</div></div>
       <div class="acts-col">${!CONFIG.LOTTERY ? (p.checkin
-          ? `<div class="done-at big">✓ 已報到 ${esc(String(p.checkin).slice(-8, -3))}<button class="undo" data-act="undo">取消報到</button></div>`
-          : '<button class="btn btn-green reg-btn" data-act="in">報到</button>') + '</div></div>' : `
+          ? `<div class="done-at">✓ 已報到 ${esc(String(p.checkin).slice(-8, -3))}</div>`
+          : '<button class="ck-btn" data-act="in">報到</button>') + '<span class="see">座位圖 ›</span></div></div>' : `
         ${p.reg ? '<div class="reg-ok">★ 已摸彩登錄</div>'
           : p.eligible ? '<button class="btn btn-gold reg-btn" data-act="reg">★ 代為摸彩登錄</button>'
           : '<div class="reg-na">不列入抽獎</div>'}
         ${p.checkin
           ? `<div class="done-at">✓ 已報到 ${esc(String(p.checkin).slice(-8, -3))}<button class="undo" data-act="undo">取消</button></div>`
           : `<button class="ck-btn" data-act="in">報到</button>`}</div></div>`}`;
+  }
+  // 座位卡：桌號＋桌位圖，方便拿手機帶位
+  function seat(id){
+    const p = people.find(x => x.id === id); if (!p) return;
+    const m = document.createElement('div');
+    m.className = 'modal seat-modal';
+    const paint = () => {
+      m.innerHTML = `<div class="card" role="dialog" aria-label="${esc(p.name)} 的座位">
+        <button class="x" data-x aria-label="關閉">×</button>
+        <div class="hello"><div class="who-line"><b>${esc(p.name)}</b>${p.unit ? `<span class="u">${esc(p.unit)}</span>` : ''}${p.diet === '素' ? '<span class="tag veg">素</span>' : ''}</div></div>
+        ${seatCardHTML(p.table)}
+        ${mapBlockHTML(p.table)}
+        <div class="acts">${p.checkin
+          ? `<span class="ck-state">✓ 已報到 ${esc(String(p.checkin).slice(-8, -3))}</span><button class="btn btn-ghost btn-sm" data-undo>取消報到</button>`
+          : '<button class="btn btn-ghost" data-in>報到</button>'}
+          <button class="btn btn-green" data-x>關閉</button></div>
+      </div>`;
+    };
+    paint();
+    m.addEventListener('click', async e => {
+      if (e.target === m || e.target.closest('[data-x]')) { m.remove(); return; }
+      if (e.target.closest('[data-in]')) { m.remove(); toggle(id, true); }
+      if (e.target.closest('[data-undo]') && confirm('確定取消這位的報到？')) { m.remove(); toggle(id, false); }
+    });
+    const esc_ = e => { if (e.key === 'Escape') { m.remove(); removeEventListener('keydown', esc_); } };
+    addEventListener('keydown', esc_);
+    document.body.appendChild(m);
   }
   async function toggle(id, on){
     const p = people.find(x => x.id === id); if (!p) return;
@@ -1178,9 +1274,13 @@ const Checkin = (() => {
     $('#ckSeg').querySelectorAll('button').forEach(b => b.onclick = () => {
       filter = b.dataset.f; $('#ckSeg').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); render();
     });
+    $('#ckSearch').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
+    $('#ckClear').onclick = () => { $('#ckSearch').value = ''; render(); $('#ckSearch').focus(); };
     $('#ckList').addEventListener('click', e => {
-      const btn = e.target.closest('[data-act]'); if (!btn) return;
-      const id = btn.closest('.row').dataset.id;
+      const btn = e.target.closest('[data-act]');
+      const row = e.target.closest('.row'); if (!row) return;
+      if (!btn) { seat(row.dataset.id); return; }
+      const id = row.dataset.id;
       if (btn.dataset.act === 'in') toggle(id, true);
       else if (btn.dataset.act === 'reg') staffReg(id, btn);
       else if (confirm('確定取消這位的報到？')) toggle(id, false);
@@ -1189,7 +1289,7 @@ const Checkin = (() => {
     $('#ckWalkin').onclick = walkin;
   }
   return {
-    start(){ if (!started) { bind(); started = true; } load(false); clearInterval(timer); timer = setInterval(() => load(true), CONFIG.POLL_MS); setTimeout(() => $('#ckSearch').focus(), 100); },
+    start(){ if (!started) { bind(); started = true; } load(false); clearInterval(timer); timer = setInterval(() => load(true), CONFIG.POLL_MS); if (matchMedia('(min-width:721px)').matches) setTimeout(() => $('#ckSearch').focus(), 100); },
     stop(){ clearInterval(timer); timer = null; },
   };
 })();
