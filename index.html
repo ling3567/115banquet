@@ -136,7 +136,7 @@ html.no-lottery .lottery-only,html:not(.no-lottery) .no-lottery-only{display:non
 .hello .who-line{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 12px}
 .hello .u{font-family:var(--sans);font-weight:700;font-size:clamp(14px,3.8vw,17px);color:var(--gold-d);background:#FFF4D6;border:1px solid var(--gold-l);border-radius:999px;padding:3px 14px;letter-spacing:.06em}
 .hello .sub{margin-top:6px;font-size:clamp(17px,4.6vw,21px);color:var(--brown)}
-.seat-card{width:min(230px,66%);margin:14px auto 8px;border-radius:22px;background:var(--green);padding:7px 7px 0;box-shadow:0 0 0 2px var(--gold-l),0 0 0 4px var(--gold),var(--shadow);animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+.seat-card{width:min(230px,66%);margin:14px auto 8px;border-radius:22px;background:var(--green);padding:7px;box-shadow:0 0 0 2px var(--gold-l),0 0 0 4px var(--gold),var(--shadow);animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
 .seat-card .in{display:flex;align-items:baseline;justify-content:center;gap:4px;background:#fff;border-radius:16px;padding:12px 8px 10px;text-align:center;font-family:var(--serif);font-weight:900;color:var(--brown)}
 .seat-card .n{font-size:clamp(76px,22vw,108px);line-height:1;color:var(--green)}
 .seat-card .n.long{font-size:clamp(52px,15vw,72px);padding:12px 0}
@@ -1088,7 +1088,7 @@ if (!CONFIG.GAS_URL) { const d = document.createElement('div'); d.className = 'd
 
 function seatCardHTML(t){
   const long = t === '主桌' || t.length > 2;
-  return `<div class="seat-card"><div class="in">${t === '主桌' ? '' : '<span class="u">第</span>'}<span class="n${long ? ' long' : ''}">${esc(t === '主桌' ? '主桌' : t)}</span>${t === '主桌' ? '' : '<span class="u">桌</span>'}</div><span class="cap">座位</span></div>`;
+  return `<div class="seat-card"><div class="in">${t === '主桌' ? '' : '<span class="u">第</span>'}<span class="n${long ? ' long' : ''}">${esc(t === '主桌' ? '主桌' : t)}</span>${t === '主桌' ? '' : '<span class="u">桌</span>'}</div></div>`;
 }
 function mapBlockHTML(t){
   return `<div class="map">${mapSVG(t)}</div>
@@ -1099,7 +1099,7 @@ function showSeat(r){
   $('#qResult').innerHTML = `
     <div class="hello"><div class="who-line"><b>${esc(r.name)}</b>${r.unit ? `<span class="u">${esc(r.unit)}</span>` : ''}</div><div class="sub">您好，您的座位在</div></div>
     <div class="seat-grid"><div class="seat-side">
-    <div class="seat-card"><div class="in">${r.table === '主桌' ? '' : '<span class="u">第</span>'}<span class="n${long ? ' long' : ''}">${esc(r.table === '主桌' ? '主桌' : r.table)}</span>${r.table === '主桌' ? '' : '<span class="u">桌</span>'}</div><span class="cap">您的座位</span></div>
+    <div class="seat-card"><div class="in">${r.table === '主桌' ? '' : '<span class="u">第</span>'}<span class="n${long ? ' long' : ''}">${esc(r.table === '主桌' ? '主桌' : r.table)}</span>${r.table === '主桌' ? '' : '<span class="u">桌</span>'}</div></div>
     </div><div class="map-side">
     <div class="map">${mapSVG(r.table)}</div>
     <div class="legend"><span><i style="background:#B8892F"></i>您的座位</span><span><i style="background:#FFF4D6;border:1px solid #8A6520"></i>主桌</span><span>舞台在上方・入口在下方</span></div>
