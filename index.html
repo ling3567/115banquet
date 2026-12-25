@@ -214,6 +214,13 @@ body.v-checkin .skyline{display:none}
 .ck-more summary{cursor:pointer;font-weight:700;color:var(--green)}
 .ck-more summary span{font-weight:500;color:var(--muted);margin-left:6px;font-size:14px}
 .ck-more .stats{margin-top:12px}
+.allmap-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:10px -6px 0;padding:0 6px}
+#ckMapAll{margin:0 auto;max-width:760px;min-width:520px}
+#ckMapAll .tcell{cursor:pointer}
+#ckMapAll .tcell:hover ellipse,#ckMapAll .tcell:hover circle{stroke-width:3.2}
+#ckMapAll .tcell.on ellipse,#ckMapAll .tcell.on circle{stroke:#17553A;stroke-width:4}
+.allmap-hint{display:none;text-align:center;margin-top:6px}
+@media (max-width:640px){ .allmap-hint{display:block} }
 .ck-sub{font-size:14px;color:var(--muted);margin:4px 0 0}
 .ck-filter{display:flex;gap:8px;align-items:center;margin-top:10px}
 .ck-filter .seg button{padding:9px 14px;font-size:15px}
@@ -711,7 +718,7 @@ document.documentElement.classList.toggle('no-lottery', !CONFIG.LOTTERY);
         <button class="btn btn-ghost btn-sm" id="ckSync">↻ 同步</button>
       </div>
     </div>
-    <div class="ck-find">
+    <div class="ck-find" id="ckFind">
       <div class="ck-search">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
         <input class="input" id="ckSearch" type="search" placeholder="輸入姓名任一字、單位或桌號" autocomplete="off" enterkeyhint="search" aria-label="查詢來賓座位">
@@ -725,6 +732,11 @@ document.documentElement.classList.toggle('no-lottery', !CONFIG.LOTTERY);
       </div>
       <div class="ck-count" id="ckCount"></div>
     </div>
+    <details class="box card ck-more ck-allmap" id="ckAllMap">
+      <summary>全場座位圖 <span>點選桌位可只看該桌</span></summary>
+      <div class="allmap-scroll"><div class="map" id="ckMapAll"></div></div>
+      <div class="ck-sub allmap-hint">手機可左右滑動或放大查看</div>
+    </details>
     <details class="box card ck-more" id="ckMore">
       <summary>報到統計・各桌情形 <span id="ckSum"></span></summary>
       <div class="stats">
@@ -1007,8 +1019,36 @@ const MAP_TABLES = {
   '1':[676,224],'2':[676,302],'3':[676,380],
 };
 const SP_TABLES = ['15','16','17','18','19','20'];
-function mapSVG(highlight){
+// 標示文字依「＋」分段，每行最多約 6 個字
+function wrapLabel(txt, max = 6){
+  const w = c => /[\x00-\xff]/.test(c) ? .6 : 1;
+  const len = t => [...t].reduce((a, c) => a + w(c), 0);
+  const lines = [];
+  let cur = '';
+  const push = tok => {
+    for (const c of tok) { if (cur && len(cur + c) > max) { lines.push(cur); cur = ''; } cur += c; }
+  };
+  String(txt).split(/[+＋]/).filter(Boolean).forEach((tok, i, arr) => {
+    const piece = tok + (i < arr.length - 1 ? '+' : '');
+    if (cur && len(cur + piece) > max) { lines.push(cur); cur = ''; }
+    push(piece);
+  });
+  if (cur) lines.push(cur);
+  return lines;
+}
+function mapSVG(highlight, labels){
+  const lab = (t, x, y, color, big) => {
+    const ls = wrapLabel(labels[t] || '');
+    const fs = ls.length > 2 ? 11.5 : 13.5;
+    const y0 = y + (ls.length > 2 ? 2 : 6);
+    return `<text x="${x}" y="${y - (ls.length > 2 ? 14 : ls.length ? 9 : -8)}" text-anchor="middle" font-family="Chiron GoRound TC,sans-serif" font-weight="900" font-size="${big || 24}" fill="${color}">${esc(t)}</text>` +
+      ls.map((l, i) => `<text x="${x}" y="${y0 + i * (fs + 2)}" text-anchor="middle" font-family="Chiron GoRound TC,sans-serif" font-weight="700" font-size="${fs}" fill="#4A3A26">${esc(l)}</text>`).join('');
+  };
   const cell = (t, x, y) => {
+    if (labels) {
+      const sp = SP_TABLES.includes(t);
+      return `<g class="tcell" data-t="${t}"><ellipse cx="${x}" cy="${y}" rx="43" ry="37" fill="${sp ? '#E6F1DD' : '#FFFDF7'}" stroke="${sp ? '#8DB07A' : '#B8892F'}" stroke-width="1.8"/>${lab(t, x, y, '#17553A')}</g>`;
+    }
     const on = t === highlight;
     const sp = SP_TABLES.includes(t);
     const fill = on ? 'url(#hl)' : sp ? '#EEF3F8' : '#FFFDF7';
@@ -1023,8 +1063,8 @@ function mapSVG(highlight){
     <path d="M318 32 H523 V70 Q420 112 318 70 Z" fill="#E3D8BE" stroke="#B9A77D"/>
     <text x="420" y="62" text-anchor="middle" font-family="Chiron GoRound TC,sans-serif" font-weight="900" font-size="24" fill="#6B5A35" letter-spacing="10">舞台</text>
     ${main ? `<circle class="pulse" cx="427" cy="150" r="36" fill="none" stroke="#C69A3D" stroke-width="4"/>` : ''}
-    <circle cx="427" cy="150" r="36" fill="${main ? 'url(#hl)' : '#FFF4D6'}" stroke="#8A6520" stroke-width="${main ? 3 : 1.6}"/>
-    <text x="427" y="158" text-anchor="middle" font-family="Chiron GoRound TC,sans-serif" font-weight="900" font-size="21" fill="${main ? '#fff' : '#8A6520'}">主桌</text>
+    ${labels ? `<g class="tcell" data-t="主桌"><circle cx="427" cy="146" r="40" fill="#FFF4D6" stroke="#8A6520" stroke-width="1.8"/>${lab('主桌', 427, 146, '#8A6520', 20)}</g>` : `<circle cx="427" cy="150" r="36" fill="${main ? 'url(#hl)' : '#FFF4D6'}" stroke="#8A6520" stroke-width="${main ? 3 : 1.6}"/>
+    <text x="427" y="158" text-anchor="middle" font-family="Chiron GoRound TC,sans-serif" font-weight="900" font-size="21" fill="${main ? '#fff' : '#8A6520'}">主桌</text>`}
     <rect x="416" y="195" width="24" height="340" rx="3" fill="#D9D2C2"/>`;
   Object.entries(MAP_TABLES).forEach(([t, [x, y]]) => { s += cell(t, x, y); });
   [[145,'入口'],[427,'入口'],[712,'入口']].forEach(([x, l]) => {
@@ -1135,7 +1175,7 @@ $('#qForm').addEventListener('submit', async e => {
    報到
 ========================================================= */
 const Checkin = (() => {
-  let people = [], filter = 'all', timer = null, busy = new Set(), started = false, spReg = 0, hlq = '';
+  let people = [], allPeople = [], filter = 'all', timer = null, busy = new Set(), started = false, spReg = 0, hlq = '';
   // 把查詢字標亮
   const hl = txt => {
     txt = String(txt || '');
@@ -1146,6 +1186,7 @@ const Checkin = (() => {
     try {
       const r = await staffApi('list');
       spReg = r.people.filter(p => p.table === 'SP' && p.reg).length;
+      allPeople = r.people;
       people = r.people.filter(p => p.table !== 'SP').map(p => busy.has(p.id) ? (people.find(x => x.id === p.id) || p) : p);
       $('#sTime').textContent = new Date().toLocaleTimeString('zh-TW', { hour12:false });
       fillTables(); render();
@@ -1173,6 +1214,7 @@ const Checkin = (() => {
     }).join('');
     $('#tblChips').querySelectorAll('.tchip').forEach(c => c.onclick = () => { $('#ckTable').value = c.dataset.t; render(); });
     $('#ckSum').textContent = `已報到 ${done} / ${total}`;
+    drawAllMap();
     // list
     const q = $('#ckSearch').value.trim().replace(/\s+/g, '');
     const t = $('#ckTable').value;
@@ -1202,6 +1244,23 @@ const Checkin = (() => {
         ${p.checkin
           ? `<div class="done-at">✓ 已報到 ${esc(String(p.checkin).slice(-8, -3))}<button class="undo" data-act="undo">取消</button></div>`
           : `<button class="ck-btn" data-act="in">報到</button>`}</div></div>`}`;
+  }
+  // 全場座位圖：各桌標示取自名單「分桌」欄（同桌取最多人的那個）
+  let mapKey = '';
+  function drawAllMap(){
+    const cnt = {};
+    allPeople.forEach(p => {
+      const t = p.table === 'SP' ? '' : p.table;
+      if (!t || !p.group) return;
+      (cnt[t] = cnt[t] || {})[p.group] = (cnt[t][p.group] || 0) + 1;
+    });
+    const labels = {};
+    Object.entries(cnt).forEach(([t, g]) => { labels[t] = Object.entries(g).sort((a, b) => b[1] - a[1])[0][0]; });
+    SP_TABLES.forEach(t => { if (!labels[t]) labels[t] = '標準化病人'; });
+    const key = JSON.stringify(labels);
+    if (key !== mapKey) { mapKey = key; $('#ckMapAll').innerHTML = mapSVG('', labels); }
+    const cur = $('#ckTable').value;
+    $('#ckMapAll').querySelectorAll('.tcell').forEach(g => g.classList.toggle('on', g.dataset.t === cur));
   }
   // 座位卡：桌號＋桌位圖，方便拿手機帶位
   function seat(id){
@@ -1286,6 +1345,17 @@ const Checkin = (() => {
       filter = b.dataset.f; $('#ckSeg').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); render();
     });
     $('#ckSearch').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
+    $('#ckAllMap').addEventListener('toggle', () => {
+      const sc = $('#ckAllMap .allmap-scroll');
+      if ($('#ckAllMap').open) sc.scrollLeft = (sc.scrollWidth - sc.clientWidth) / 2;
+    });
+    $('#ckMapAll').addEventListener('click', e => {
+      const g = e.target.closest('.tcell'); if (!g) return;
+      const t = g.dataset.t;
+      if (![...$('#ckTable').options].some(o => o.value === t)) { toast(`${tableLabel(t)}目前沒有名單`); return; }
+      $('#ckTable').value = $('#ckTable').value === t ? '' : t; render();
+      $('#ckFind') && $('#ckFind').scrollIntoView({ behavior: 'smooth' });
+    });
     $('#ckCount').addEventListener('click', e => {
       if (!e.target.closest('[data-reset]')) return;
       filter = 'all'; $('#ckTable').value = '';
