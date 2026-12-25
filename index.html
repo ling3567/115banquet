@@ -201,7 +201,7 @@ body.v-checkin .skyline{display:none}
 .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--green-3));transition:width .4s}
 .toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
 /* 座位引導：搜尋為主 */
-.ck-find{position:sticky;top:0;z-index:6;margin:0 -4px 12px;padding:8px 4px 6px;background:linear-gradient(180deg,var(--cream) 80%,rgba(251,246,234,0))}
+.ck-find{position:sticky;top:0;z-index:6;margin:0 -4px;padding:8px 4px 10px;background:var(--cream);box-shadow:0 8px 10px -8px rgba(60,45,20,.25)}
 .ck-search{position:relative;display:flex;align-items:center;background:#fff;border:2px solid var(--green);border-radius:999px;box-shadow:0 6px 18px rgba(16,68,48,.12);padding:0 8px 0 18px}
 .ck-search svg{width:24px;height:24px;color:var(--green);flex:0 0 auto}
 .ck-search .input{border:0;box-shadow:none;background:none;font-size:clamp(19px,5vw,22px);padding:15px 10px;flex:1;min-width:0}
@@ -209,7 +209,7 @@ body.v-checkin .skyline{display:none}
 .ck-search .input::-webkit-search-cancel-button{display:none}
 #ckClear{border:0;background:#EEE7D6;color:var(--brown);width:34px;height:34px;border-radius:50%;font-size:20px;line-height:1;cursor:pointer;flex:0 0 auto}
 .ck-search:not(.has) #ckClear{visibility:hidden}
-.ck-count{font-size:15px;color:var(--muted);margin:8px 6px 0}
+.ck-count{font-size:15px;color:var(--muted);margin:8px 6px 12px}
 .ck-more{margin-bottom:12px}
 .ck-more summary{cursor:pointer;font-weight:700;color:var(--green)}
 .ck-more summary span{font-weight:500;color:var(--muted);margin-left:6px;font-size:14px}
@@ -730,8 +730,8 @@ document.documentElement.classList.toggle('no-lottery', !CONFIG.LOTTERY);
         </div>
         <select class="input" id="ckTable" aria-label="篩選桌次"><option value="">所有桌</option></select>
       </div>
-      <div class="ck-count" id="ckCount"></div>
     </div>
+    <div class="ck-count" id="ckCount"></div>
     <details class="box card ck-more ck-allmap" id="ckAllMap">
       <summary>全場座位圖 <span>點選桌位可只看該桌</span></summary>
       <div class="allmap-scroll"><div class="map" id="ckMapAll"></div></div>
