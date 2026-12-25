@@ -6,7 +6,7 @@
 <title>教學年終感謝餐會｜桌號查詢</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@400;500;600;700;900&display=swap" rel="stylesheet">
 <style>
 :root{
   --cream:#FBF6EA; --cream-2:#F3EAD3; --paper:#FFFDF7;
@@ -14,8 +14,8 @@
   --gold:#C69A3D; --gold-l:#EBD391; --gold-d:#8A6520;
   --brown:#6B3A1F; --ink:#2E2418; --muted:#857661;
   --red:#B5372B; --line:#E4D6B4;
-  --serif:'Noto Serif TC','Songti TC',serif;
-  --sans:'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif;
+  --serif:'Chiron GoRound TC','PingFang TC','Microsoft JhengHei',sans-serif;
+  --sans:'Chiron GoRound TC','PingFang TC','Microsoft JhengHei',sans-serif;
   --radius:18px;
   --shadow:0 10px 30px rgba(90,64,20,.12),0 2px 6px rgba(90,64,20,.08);
 }
@@ -583,7 +583,7 @@ document.documentElement.classList.toggle('no-lottery', !CONFIG.LOTTERY);
     <pattern id="pWin2" width="14" height="10" patternUnits="userSpaceOnUse"><rect x="2" y="2" width="10" height="5" fill="#7FA0AE"/></pattern>
   </defs>
   <path id="bannerWave" d="M240 220 C 330 208, 420 220, 540 230 C 660 241, 760 251, 860 248 C 920 246, 970 235, 1010 221"/>
-  <symbol id="emblem" viewBox="0 0 44 44"><circle cx="22" cy="22" r="21" fill="#17553A"/><circle cx="22" cy="22" r="17.5" fill="none" stroke="#EBD391" stroke-width="1"/><text x="22" y="29" text-anchor="middle" font-family="Noto Serif TC,serif" font-weight="900" font-size="19" fill="#EBD391">奇</text></symbol>
+  <symbol id="emblem" viewBox="0 0 44 44"><circle cx="22" cy="22" r="21" fill="#17553A"/><circle cx="22" cy="22" r="17.5" fill="none" stroke="#EBD391" stroke-width="1"/><text x="22" y="29" text-anchor="middle" font-family="Chiron GoRound TC,sans-serif" font-weight="900" font-size="19" fill="#EBD391">奇</text></symbol>
   <symbol id="knot" viewBox="0 0 46 20"><g fill="none" stroke="#A97A26" stroke-width="1.6"><path d="M23 10 C 17 2 9 2 9 10 C 9 18 17 18 23 10 C 29 2 37 2 37 10 C 37 18 29 18 23 10Z"/><circle cx="23" cy="10" r="2.2" fill="#A97A26"/><path d="M2 10h5M39 10h5"/></g></symbol>
   <symbol id="swash" viewBox="0 0 560 60"><path d="M20 44 C 140 26 330 20 470 22 C 520 23 548 16 540 6 C 534 -1 516 6 520 16" fill="none" stroke="url(#gLeaf)" stroke-width="3" stroke-linecap="round"/><path d="M60 50 C 190 34 360 30 500 30" fill="none" stroke="url(#gLeaf)" stroke-width="1.4" stroke-linecap="round" opacity=".7"/></symbol>
   <symbol id="star4" viewBox="0 0 40 40"><path d="M20 0 C 22 14 26 18 40 20 C 26 22 22 26 20 40 C 18 26 14 22 0 20 C 14 18 18 14 20 0Z" fill="#F2C94C"/></symbol>
@@ -1006,16 +1006,16 @@ function mapSVG(highlight){
     const stroke = on ? '#8A6520' : sp ? '#A9BCD0' : '#2C7A52';
     return `${on ? `<circle class="pulse" cx="${x}" cy="${y}" r="36" fill="none" stroke="#C69A3D" stroke-width="4"/>` : ''}
       <ellipse cx="${x}" cy="${y}" rx="36" ry="31" fill="${fill}" stroke="${stroke}" stroke-width="${on ? 3 : 1.6}"/>
-      <text x="${x}" y="${y + 8}" text-anchor="middle" font-family="Noto Serif TC,serif" font-weight="900" font-size="${on ? 26 : 20}" fill="${on ? '#fff' : sp ? '#6B86A3' : '#17553A'}">${t}</text>`;
+      <text x="${x}" y="${y + 8}" text-anchor="middle" font-family="Chiron GoRound TC,sans-serif" font-weight="900" font-size="${on ? 26 : 20}" fill="${on ? '#fff' : sp ? '#6B86A3' : '#17553A'}">${t}</text>`;
   };
   const main = highlight === '主桌';
   let s = `<svg viewBox="100 20 650 575" role="img" aria-label="座位圖${highlight ? '，' + tableLabel(highlight) + '已標示' : ''}">
     <defs><radialGradient id="hl" cx=".35" cy=".3"><stop offset="0" stop-color="#E9C66F"/><stop offset="1" stop-color="#9C7225"/></radialGradient></defs>
     <path d="M318 32 H523 V70 Q420 112 318 70 Z" fill="#E3D8BE" stroke="#B9A77D"/>
-    <text x="420" y="62" text-anchor="middle" font-family="Noto Serif TC,serif" font-weight="900" font-size="24" fill="#6B5A35" letter-spacing="10">舞台</text>
+    <text x="420" y="62" text-anchor="middle" font-family="Chiron GoRound TC,sans-serif" font-weight="900" font-size="24" fill="#6B5A35" letter-spacing="10">舞台</text>
     ${main ? `<circle class="pulse" cx="427" cy="150" r="36" fill="none" stroke="#C69A3D" stroke-width="4"/>` : ''}
     <circle cx="427" cy="150" r="36" fill="${main ? 'url(#hl)' : '#FFF4D6'}" stroke="#8A6520" stroke-width="${main ? 3 : 1.6}"/>
-    <text x="427" y="158" text-anchor="middle" font-family="Noto Serif TC,serif" font-weight="900" font-size="21" fill="${main ? '#fff' : '#8A6520'}">主桌</text>
+    <text x="427" y="158" text-anchor="middle" font-family="Chiron GoRound TC,sans-serif" font-weight="900" font-size="21" fill="${main ? '#fff' : '#8A6520'}">主桌</text>
     <rect x="416" y="195" width="24" height="340" rx="3" fill="#D9D2C2"/>`;
   Object.entries(MAP_TABLES).forEach(([t, [x, y]]) => { s += cell(t, x, y); });
   [[145,'入口'],[427,'入口'],[712,'入口']].forEach(([x, l]) => {
