@@ -6,6 +6,9 @@
 <title>教學年終感謝餐會｜桌號查詢</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- 先與 Google Apps Script 建立連線，縮短第一次查詢的等待 -->
+<link rel="preconnect" href="https://script.google.com" crossorigin>
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@400;500;600;700;900&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -583,6 +586,8 @@ const CONFIG = {
   // 摸彩功能開關：false＝不辦摸彩，隱藏首頁摸彩登錄入口與摸彩／抽獎／列印標示頁，
   // 報到頁改回以「報到」為主。程式全部保留，日後活動改成 true 即可恢復。
   LOTTERY: false,
+  // 全場座位圖的桌位標示：預設讀名單「分桌」欄；這裡可指定要改顯示的文字
+  TABLE_LABELS: { '4': '醫師+藥事' },
 };
 document.documentElement.classList.toggle('no-lottery', !CONFIG.LOTTERY);
 </script>
@@ -1273,6 +1278,7 @@ const Checkin = (() => {
     const labels = {};
     Object.entries(cnt).forEach(([t, g]) => { labels[t] = Object.entries(g).sort((a, b) => b[1] - a[1])[0][0]; });
     SP_TABLES.forEach(t => { if (!labels[t]) labels[t] = '標準化病人'; });
+    Object.assign(labels, CONFIG.TABLE_LABELS || {});
     const key = JSON.stringify(labels);
     if (key !== mapKey) { mapKey = key; $('#ckMapAll').innerHTML = mapSVG('', labels); }
     const cur = $('#ckTable').value;
@@ -1778,6 +1784,8 @@ const Sign = (() => {
 
 addEventListener('hashchange', route);
 route();
+// 與會者打開首頁時先喚醒後台（不等結果），輸入姓名按查詢時就不用等伺服器啟動
+if (CONFIG.GAS_URL && !STAFF_MODE) api('ping').catch(() => {});
 </script>
 </body>
 </html>

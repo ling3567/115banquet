@@ -57,6 +57,7 @@ function route_(p) {
   switch (p.action) {
     // 公開
     case 'find':      return find_(p.q);
+    case 'ping':      return { ok: true };   // 首頁開啟時先喚醒伺服器，讓第一次查詢更快
     case 'regstatus': return regStatus_();
     case 'register':  return register_(p);
     // 工作人員
@@ -188,15 +189,47 @@ function people_() {
   return t.rows.map(r => person_(t, r)).filter(p => p.name);
 }
 
+/* ---------------- 查詢快取（加快桌號查詢） ----------------
+   桌號查詢只需要「姓名、單位、桌號」，先存在快取裡（最多 10 分鐘），
+   查詢時就不必每次打開試算表讀整張名單。
+   ・工作人員頁每次同步名單時順便更新快取
+   ・臨時出席新增人員、或手動編輯試算表時，自動清除快取
+   ・若要立即生效，也可在編輯器執行 clearCache() */
+const FIND_CACHE_KEY = 'findIndex_v1';
+const FIND_CACHE_SEC = 600;
+
+function cacheFindIndex_(people) {
+  const idx = people.filter(p => p.table !== 'SP').map(p => [p.name, p.unit, p.table]);
+  try { CacheService.getScriptCache().put(FIND_CACHE_KEY, JSON.stringify(idx), FIND_CACHE_SEC); } catch (e) {}
+  return idx;
+}
+
+function findIndex_() {
+  try {
+    const hit = CacheService.getScriptCache().get(FIND_CACHE_KEY);
+    if (hit) return JSON.parse(hit);
+  } catch (e) {}
+  return cacheFindIndex_(people_());
+}
+
+function clearCache() {
+  CacheService.getScriptCache().remove(FIND_CACHE_KEY);
+}
+
+// 手動編輯試算表時自動清除快取（簡易觸發條件，不需另外設定）
+function onEdit(e) {
+  try { clearCache(); } catch (err) {}
+}
+
 /* ---------------- 桌號查詢（公開） ---------------- */
 
 function find_(q) {
   q = norm_(q);
   if (q.length < 2) return { ok: false, error: '請輸入完整姓名（至少 2 個字）' };
-  const results = people_()
-    .filter(p => p.table !== 'SP' && norm_(p.name).indexOf(q) >= 0)
+  const results = findIndex_()
+    .filter(([name]) => norm_(name).indexOf(q) >= 0)
     .slice(0, 10)
-    .map(p => ({ name: p.name, unit: p.unit, table: p.table }));
+    .map(([name, unit, table]) => ({ name, unit, table }));
   return { ok: true, results };
 }
 
@@ -302,7 +335,9 @@ function register_(p) {
 /* ---------------- 報到 ---------------- */
 
 function list_() {
-  return { ok: true, people: people_(), time: now_(), reg: regStatus_() };
+  const people = people_();
+  cacheFindIndex_(people);
+  return { ok: true, people, time: now_(), reg: regStatus_() };
 }
 
 function setCheckin_(id, on) {
@@ -338,6 +373,7 @@ function walkin_(p) {
     row[t.col['備註']] = '現場新增';
     t.sh.getRange(t.sh.getLastRow() + 1, 1, 1, row.length).setNumberFormat('@').setValues([row]);
     t.rows.push(row);
+    clearCache();
     return { ok: true, person: person_(t, row) };
   });
 }
