@@ -301,6 +301,13 @@ select.input{flex:0 0 auto;font-size:16px;padding:10px 12px}
 .tchip b{display:block;font-family:var(--serif);color:var(--green);font-size:18px}
 .tchip span{font-size:13px;color:var(--muted)}
 .tchip.full{border-color:var(--green-3);background:var(--green-soft)}
+.tchip.open{position:relative;border:2px solid #C8901E;background:#FFF1C9;box-shadow:0 2px 8px rgba(200,144,30,.25)}
+.tchip.open b{color:#8A5A10}
+.tchip em{display:block;margin-top:4px;font-style:normal;font-size:13px;font-weight:900;color:#fff;background:#C8471E;border-radius:999px;padding:2px 6px}
+.sum-open{display:table;margin:6px 0 0 18px;color:#fff;background:#C8471E;border-radius:8px;padding:2px 10px;font-size:14px;font-weight:700;line-height:1.5}
+.open-hint{font-size:14px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:-2px}
+.open-hint button{border:1.5px solid #C8901E;background:#FFF1C9;color:#8A5A10;border-radius:999px;padding:4px 12px;font-weight:700;font-size:14px;cursor:pointer}
+.open-hint button.on{background:#C8901E;color:#fff}
 details.box{margin-bottom:14px}
 details.box summary{cursor:pointer;color:var(--green);font-weight:700;list-style:none}
 details.box summary::-webkit-details-marker{display:none}
@@ -582,6 +589,7 @@ const CONFIG = {
   },
   POLL_MS: 20000,      // 報到頁自動同步間隔
   RESERVE_TABLE: '3',  // 現場臨時出席預設桌號
+  TABLE_SEATS: 10,     // 每桌座位數：排定人數少於此數的桌次會標示「可加 N 位」
   LUCKY_URL: '',       // 標示上 QR Code 的網址；留空＝自動用目前網址＋#lucky
   // 摸彩功能開關：false＝不辦摸彩，隱藏首頁摸彩登錄入口與摸彩／抽獎／列印標示頁，
   // 報到頁改回以「報到」為主。程式全部保留，日後活動改成 true 即可恢復。
@@ -1057,7 +1065,7 @@ function wrapLabel(txt, max = 6){
   if (cur) lines.push(cur);
   return lines;
 }
-function mapSVG(highlight, labels){
+function mapSVG(highlight, labels, opens = {}){
   const lab = (t, x, y, color, big) => {
     const ls = wrapLabel(labels[t] || '');
     const fs = ls.length > 2 ? 11.5 : 13.5;
@@ -1068,7 +1076,8 @@ function mapSVG(highlight, labels){
   const cell = (t, x, y) => {
     if (labels) {
       const sp = SP_TABLES.includes(t);
-      return `<g class="tcell" data-t="${t}"><ellipse cx="${x}" cy="${y}" rx="43" ry="37" fill="${sp ? '#E6F1DD' : '#FFFDF7'}" stroke="${sp ? '#8DB07A' : '#B8892F'}" stroke-width="1.8"/>${lab(t, x, y, '#17553A')}</g>`;
+      const o = opens[t];
+      return `<g class="tcell${o ? ' has-open' : ''}" data-t="${t}"><ellipse cx="${x}" cy="${y}" rx="43" ry="37" fill="${sp ? '#E6F1DD' : o ? '#FFF1C9' : '#FFFDF7'}" stroke="${sp ? '#8DB07A' : o ? '#C8901E' : '#B8892F'}" stroke-width="${o ? 3 : 1.8}"/>${lab(t, x, y, '#17553A')}${o ? `<g><circle cx="${x + 29}" cy="${y - 24}" r="12.5" fill="#C8471E" stroke="#fff" stroke-width="2"/><text x="${x + 29}" y="${y - 19.5}" text-anchor="middle" font-family="Chiron GoRound TC,sans-serif" font-weight="900" font-size="13" fill="#fff">+${o}</text></g>` : ''}</g>`;
     }
     const on = t === highlight;
     const sp = SP_TABLES.includes(t);
@@ -1229,12 +1238,15 @@ const Checkin = (() => {
     $('#sVeg').innerHTML = `${veg.filter(p => p.checkin).length} <small>/ ${veg.length}</small>`;
     // tables
     const ts = [...new Set(people.map(p => p.table))].sort(sortTable);
+    const opens = Object.fromEntries(openSeats());
     $('#tblChips').innerHTML = ts.map(t => {
       const g = people.filter(p => p.table === t), d = g.filter(p => p.checkin).length;
-      return `<div class="tchip${d === g.length ? ' full' : ''}" data-t="${esc(t)}"><b>${esc(t === '主桌' ? '主桌' : t + ' 桌')}</b><span>${d} / ${g.length}</span></div>`;
+      const o = opens[t];
+      return `<div class="tchip${o ? ' open' : d === g.length ? ' full' : ''}" data-t="${esc(t)}"${o ? ` title="排定 ${g.length} 人，可再安排 ${o} 位臨時出席"` : ''}><b>${esc(t === '主桌' ? '主桌' : t + ' 桌')}</b><span>${d} / ${g.length}</span>${o ? `<em>可加 ${o} 位</em>` : ''}</div>`;
     }).join('');
     $('#tblChips').querySelectorAll('.tchip').forEach(c => c.onclick = () => { $('#ckTable').value = c.dataset.t; render(); });
-    $('#ckSum').textContent = `已報到 ${done} / ${total}`;
+    const ol = openSeats();
+    $('#ckSum').innerHTML = `已報到 ${done} / ${total}` + (ol.length ? `<b class="sum-open">有空位：${ol.map(([t, n]) => `${esc(t)} 桌${n > 1 ? `（${n}）` : ''}`).join('、')}</b>` : '');
     drawAllMap();
     // list
     const q = $('#ckSearch').value.trim().replace(/\s+/g, '');
@@ -1266,6 +1278,12 @@ const Checkin = (() => {
           ? `<div class="done-at">✓ 已報到 ${esc(String(p.checkin).slice(-8, -3))}<button class="undo" data-act="undo">取消</button></div>`
           : `<button class="ck-btn" data-act="in">報到</button>`}</div></div>`}`;
   }
+  // 有空位的桌次：排定人數少於每桌座位數（主桌除外），臨時出席可安排到這些桌
+  function openSeats(){
+    const n = {};
+    people.forEach(p => { if (p.table && p.table !== '主桌' && p.table !== 'SP') n[p.table] = (n[p.table] || 0) + 1; });
+    return Object.entries(n).map(([t, c]) => [t, (CONFIG.TABLE_SEATS || 10) - c]).filter(([, o]) => o > 0).sort((a, b) => sortTable(a[0], b[0]));
+  }
   // 全場座位圖：各桌標示取自名單「分桌」欄（同桌取最多人的那個）
   let mapKey = '';
   function drawAllMap(){
@@ -1280,7 +1298,9 @@ const Checkin = (() => {
     SP_TABLES.forEach(t => { if (!labels[t]) labels[t] = '標準化病人'; });
     Object.assign(labels, CONFIG.TABLE_LABELS || {});
     const key = JSON.stringify(labels);
-    if (key !== mapKey) { mapKey = key; $('#ckMapAll').innerHTML = mapSVG('', labels); }
+    const opens = openSeats();
+    const k2 = key + JSON.stringify(opens);
+    if (k2 !== mapKey) { mapKey = k2; $('#ckMapAll').innerHTML = mapSVG('', labels, Object.fromEntries(opens)); }
     const cur = $('#ckTable').value;
     $('#ckMapAll').querySelectorAll('.tcell').forEach(g => g.classList.toggle('on', g.dataset.t === cur));
   }
@@ -1347,9 +1367,14 @@ const Checkin = (() => {
       <label>人事號（院內同仁${CONFIG.LOTTERY ? '；可讓他自行摸彩登錄' : ''}）<input class="input" name="pid" maxlength="10" autocapitalize="characters"></label>
       <label>單位<input class="input" name="unit" maxlength="30"></label>
       <label>桌號<input class="input" name="table" value="${esc(CONFIG.RESERVE_TABLE)}" maxlength="4"></label>
+      ${(() => { const ol = openSeats(); return ol.length ? `<div class="open-hint">有空位的桌次（點選帶入）：${ol.map(([t, n]) => `<button type="button" data-open="${esc(t)}">${esc(t)} 桌・空 ${n}</button>`).join('')}</div>` : ''; })()}
       <label>葷素<select class="input" name="diet"><option>葷</option><option>素</option></select></label>
       <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:6px"><button type="button" class="btn btn-ghost" data-x>取消</button><button class="btn btn-green">登記並報到</button></div></form></div>`;
     m.querySelector('[data-x]').onclick = () => m.remove();
+    m.querySelectorAll('[data-open]').forEach(b => b.onclick = () => {
+      m.querySelector('[name=table]').value = b.dataset.open;
+      m.querySelectorAll('[data-open]').forEach(x => x.classList.toggle('on', x === b));
+    });
     m.querySelector('form').onsubmit = async e => {
       e.preventDefault();
       const fd = Object.fromEntries(new FormData(e.target));
